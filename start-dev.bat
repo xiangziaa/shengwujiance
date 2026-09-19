@@ -48,7 +48,7 @@ exit /b 0
 
 :setup_asr
 echo ASR installation incomplete. Run:
-echo powershell -ExecutionPolicy Bypass -File local-asr/setup.ps1
+echo local-asr\setup.bat
 :failed
 pause
 exit /b 1

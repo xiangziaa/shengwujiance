@@ -1,4 +1,6 @@
 import { readVoiceSetting, writeVoiceSetting } from './voiceStorage'
+import { pinyin } from 'pinyin-pro'
+import bundledDefaults from '../data/defaultVoiceMappings.json'
 import { loadGlobalVoice, defaultVoicePreferences, defaultVoiceStyle, isVoiceStyleId, type VoicePreferences, type VoiceStyleId } from './voicePreferences'
 
 export interface VoiceMapping {
@@ -38,6 +40,12 @@ export function loadVoiceMappings(): VoiceMapping[] {
   let rows: VoiceMapping[]
   try {
     const saved = JSON.parse(readVoiceSetting(VOICE_KEY) ?? 'null')
+    // Project defaults include portable audio assets. Existing user settings,
+    // including an intentionally empty list, always take precedence.
+    if (bundledDefaults.length) {
+      const source = Array.isArray(saved) ? saved : bundledDefaults
+      return source.filter((r): r is VoiceMapping => typeof r?.id === 'string' && typeof r?.keyword === 'string' && typeof r?.text === 'string' && typeof r?.enabled === 'boolean').map(r => normalizeMapping(r))
+    }
     if (Array.isArray(saved)) {
       rows = saved
         .filter((r): r is VoiceMapping => typeof r?.id === 'string' && typeof r?.keyword === 'string' && typeof r?.text === 'string' && typeof r?.enabled === 'boolean')
@@ -46,7 +54,10 @@ export function loadVoiceMappings(): VoiceMapping[] {
       const old = JSON.parse(localStorage.getItem('bio-digital-human-wake-settings') ?? '{}')
       rows = [normalizeMapping({ id: 'welcome', keyword: typeof old?.wakeWord === 'string' ? old.wakeWord : '小安', text: typeof old?.wakeReply === 'string' ? old.wakeReply : '我在，请问有什么可以帮您？', enabled: true })]
     }
-  } catch { rows = [normalizeMapping({ id: 'welcome', keyword: '小安', text: '我在，请问有什么可以帮您？', enabled: true })] }
+  } catch {
+    if (bundledDefaults.length) return (bundledDefaults as VoiceMapping[]).map(r => normalizeMapping(r))
+    rows = [normalizeMapping({ id: 'welcome', keyword: '小安', text: '我在，请问有什么可以帮您？', enabled: true })]
+  }
   // Upgrade numeric keywords without replacing custom replies or enabled switches.
   rows = rows.map(savedRow => {
     const row = { ...savedRow, keyword: convertKeywordNumbers(savedRow.keyword) }
@@ -89,7 +100,46 @@ export const normalizeKeyword = (text: string) => convertKeywordNumbers(text).re
 
 export function matchVoiceMapping(text: string, rules = loadVoiceMappings()): VoiceMapping | undefined {
   const normalized = normalizeKeyword(text)
-  return rules.filter(r => r.enabled && normalizeKeyword(r.keyword) && normalized.includes(normalizeKeyword(r.keyword))).sort((a, b) => normalizeKeyword(b.keyword).length - normalizeKeyword(a.keyword).length)[0]
+  const candidates = rules.filter(rule => rule.enabled).map(rule => ({ rule, keyword: normalizeKeyword(rule.keyword) }))
+    .filter(candidate => candidate.keyword).sort((a, b) => b.keyword.length - a.keyword.length)
+  const exact = candidates.find(candidate => normalized.includes(candidate.keyword))
+  if (exact) return exact.rule
+
+  // Only substitute a small number of same-sounding Chinese characters.
+  // Numbers, Latin letters, missing syllables and extra syllables stay strict.
+  const heard = [...normalized]
+  const sounds = pinyin(normalized, { toneType: 'none', type: 'array', nonZh: 'spaced' })
+  if (heard.length !== sounds.length) return undefined
+  const matches: { rule: VoiceMapping; length: number; changes: number }[] = []
+  const canSubstitute = (char: string) => /^\p{Script=Han}$/u.test(char) && !'零〇一二两三四五六七八九十百千万亿'.includes(char)
+  for (const { rule, keyword } of candidates) {
+    const chars = [...keyword]
+    if (chars.length < 3 || chars.length > heard.length) continue
+    const expected = pinyin(keyword, { toneType: 'none', type: 'array', nonZh: 'spaced' })
+    if (expected.length !== chars.length) continue
+    // Longer technical terms can contain several homophone substitutions while
+    // retaining most literal characters, e.g. 梅脸免疫吸复检测 -> 酶联免疫吸附检测.
+    const limit = Math.min(4, Math.max(1, Math.floor(chars.length * 0.4)))
+    let best = Infinity
+    for (let start = 0; start <= heard.length - chars.length; start++) {
+      let changes = 0
+      for (let i = 0; i < chars.length; i++) {
+        if (chars[i] === heard[start + i]) continue
+        if (!canSubstitute(chars[i]) || !canSubstitute(heard[start + i]) || expected[i] !== sounds[start + i]) {
+          changes = Infinity
+          break
+        }
+        if (++changes > limit) break
+      }
+      if (changes <= limit) best = Math.min(best, changes)
+    }
+    if (best !== Infinity) matches.push({ rule, length: chars.length, changes: best })
+  }
+  matches.sort((a, b) => b.length - a.length || a.changes - b.changes)
+  const [best, next] = matches
+  // Equally plausible mappings must not select an arbitrary audio file.
+  if (best && next && best.length === next.length && best.changes === next.changes) return undefined
+  return best?.rule
 }
 
 /**

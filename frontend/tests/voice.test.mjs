@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
 import assert from 'node:assert/strict'
 import ts from 'typescript'
+import { pinyin } from 'pinyin-pro'
+import { createHash } from 'node:crypto'
 const storage = new Map()
 const localStorage = {getItem: k => storage.get(k) ?? null, setItem: (k,v) => storage.set(k,v)}
 function load(file, globals = {}, imports = {}) {
@@ -13,11 +15,34 @@ function load(file, globals = {}, imports = {}) {
 const dispatched = []
 const voiceStorage = load('utils/voiceStorage.ts', {window: {dispatchEvent: event => dispatched.push(event.type)}, Event: class {constructor(type) {this.type = type}}})
 const preferences=load('utils/voicePreferences.ts')
-const mappings = load('utils/voiceMappings.ts', {}, {'./voicePreferences':preferences})
+const mappings = load('utils/voiceMappings.ts', {}, {'./voicePreferences':preferences, 'pinyin-pro': { pinyin }, '../data/defaultVoiceMappings.json': []})
 const rules = [{id:'1',keyword:'检测',text:'short',enabled:true},{id:'2',keyword:'检测流程',text:'long',enabled:true},{id:'3',keyword:'停用',text:'off',enabled:false}]
 assert.equal(mappings.matchVoiceMapping('请介绍检测，流程。',rules).text,'long')
 assert.equal(mappings.matchVoiceMapping('停用',rules),undefined)
 assert.equal(mappings.matchVoiceMapping('没有匹配',rules),undefined)
+const enzyme = { id: 'enzyme', keyword: '酶联检测', text: '酶联提示', enabled: true }
+assert.equal(mappings.matchVoiceMapping('请开始没联检测。', [enzyme]), enzyme)
+assert.equal(mappings.matchVoiceMapping('霉联检测', [enzyme]), enzyme)
+assert.equal(mappings.matchVoiceMapping('酶连检测', [enzyme]), enzyme)
+assert.equal(mappings.matchVoiceMapping('没连检测', [enzyme]), undefined, 'too many changed characters')
+assert.equal(mappings.matchVoiceMapping('煤矿检测', [enzyme]), undefined, 'different syllables must not match')
+assert.equal(mappings.matchVoiceMapping('没联检测', [{ ...enzyme, enabled: false }]), undefined)
+assert.equal(mappings.matchVoiceMapping('没联检测', [enzyme, { ...enzyme, id: 'exact', keyword: '没联检测' }]).id, 'exact')
+assert.equal(mappings.matchVoiceMapping('没联检测', [enzyme, { ...enzyme, id: 'ambiguous', keyword: '霉联检测' }]), undefined)
+assert.equal(mappings.matchVoiceMapping('小按', [{ ...enzyme, keyword: '小安' }]), undefined, 'short keywords stay exact')
+assert.equal(mappings.matchVoiceMapping('样品十的浓度', [{ ...enzyme, keyword: '样品四的浓度' }]), undefined)
+assert.equal(mappings.matchVoiceMapping('样品是的浓度', [{ ...enzyme, keyword: '样品四的浓度' }]), undefined, 'protect numeric identifiers even when homophones')
+assert.equal(mappings.matchVoiceMapping('B二检测', [{ ...enzyme, keyword: 'B一检测' }]), undefined)
+assert.equal(mappings.matchVoiceMapping('酶联的检测', [enzyme]), undefined, 'do not skip syllables')
+console.log('PASS: ASR homophones, exact priority, ambiguity rejection and numeric protection')
+const immuno = { ...enzyme, id: 'immuno', keyword: '酶联免疫吸附检测' }
+assert.equal(mappings.matchVoiceMapping('梅脸免疫吸复检测', [immuno]), immuno)
+assert.equal(mappings.matchVoiceMapping('请开始梅脸免疫吸复检测。', [immuno]), immuno)
+assert.equal(mappings.matchVoiceMapping('梅脸免疫西复检测', [immuno]), undefined, 'keep a majority of literal characters')
+assert.equal(mappings.matchVoiceMapping('梅脸免疫吸收检测', [immuno]), undefined, 'non-homophone substitution stays rejected')
+assert.equal(mappings.matchVoiceMapping('梅脸免疫吸复检测', [immuno, { ...immuno, id: 'literal', keyword: '梅脸免疫吸复检测' }]).id, 'literal')
+assert.equal(mappings.matchVoiceMapping('梅脸免疫吸复检测', [immuno, { ...immuno, id: 'ambiguous-long', keyword: '霉联免疫吸附检测' }]), undefined)
+console.log('PASS: long technical keywords tolerate three homophones without relaxing exact, ambiguity or unrelated-word checks')
 storage.set('bio-digital-human-wake-settings',JSON.stringify({wakeWord:'你好小安',wakeReply:'欢迎'}))
 assert.equal(mappings.loadVoiceMappings()[0].text,'欢迎')
 storage.set('bio-voice-mappings','[]')
@@ -252,3 +277,32 @@ assert.equal(audioRule.audioName,'通知.mp3')
 assert.equal(mappings.resolveMappingVoice(audioRule).audioId,'saved-file')
 assert.equal(mappings.matchVoiceMapping('请播放', [audioRule]).id,'audio-only')
 console.log('PASS: file-only playback, audio-only mapping persistence, no network, alarm ordering, cancellation and missing-file error')
+
+// A clean browser uses the shipped mappings and files without an IndexedDB import.
+const bundledDefaults = JSON.parse(readFileSync(new URL('../src/data/defaultVoiceMappings.json', import.meta.url), 'utf8'))
+const projectMappings = load('utils/voiceMappings.ts', {}, {'./voicePreferences': preferences, 'pinyin-pro': { pinyin }, '../data/defaultVoiceMappings.json': bundledDefaults})
+storage.clear()
+assert.equal(bundledDefaults.length, 5)
+assert.deepEqual(JSON.parse(JSON.stringify(projectMappings.loadVoiceMappings())), bundledDefaults)
+for (const rule of bundledDefaults) {
+  const filename = rule.audioId.slice('bundled:'.length)
+  const bytes = readFileSync(new URL('../src/assets/default-voice/' + filename, import.meta.url))
+  assert.ok(bytes.length > 0)
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), filename.split('.')[0])
+  assert.equal(projectMappings.matchVoiceMapping(rule.keyword).id, rule.id)
+}
+assert.equal(projectMappings.matchVoiceMapping('梅脸免疫吸复检测').keyword, '酶联免疫吸附检测')
+voiceStorage.saveVoiceSettings([{ ...bundledDefaults[0], text: '自定义提示', audioId: 'browser-audio' }])
+assert.equal(projectMappings.loadVoiceMappings().length, 1)
+assert.equal(projectMappings.loadVoiceMappings()[0].text, '自定义提示')
+assert.equal(projectMappings.loadVoiceMappings()[0].audioId, 'browser-audio')
+voiceStorage.saveVoiceSettings([])
+assert.equal(projectMappings.loadVoiceMappings().length, 0, 'do not resurrect deleted mappings')
+storage.set('bio-xiaoan-settings-v2', '{broken')
+assert.equal(projectMappings.loadVoiceMappings().length, 5)
+const requested = []
+const bundledReader = load('utils/audioFiles.ts', { Blob, fetch: async url => { requested.push(url); return { ok: true, blob: async () => new Blob(['mp3']) } } }, { './bundledAudio': { bundledAudioUrl: id => id === bundledDefaults[0].audioId ? '/assets/project-audio.mp3' : undefined } })
+assert.equal((await bundledReader.readAudioFile(bundledDefaults[0].audioId)).size, 3)
+assert.deepEqual(requested, ['/assets/project-audio.mp3'])
+await assert.rejects(bundledReader.readAudioFile('bundled:missing.mp3'), /项目内置音频不存在/)
+console.log('PASS: five portable defaults, audio hashes, clean-browser playback, custom settings preservation and missing asset errors')

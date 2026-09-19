@@ -1,4 +1,6 @@
-/** Persist user-selected audio locally, without a server or network request. */
+import { bundledAudioUrl } from './bundledAudio'
+
+/** Persist user-selected audio locally, without uploading it. */
 function openAudioDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open('xiaoan-audio-files', 1)
@@ -34,6 +36,13 @@ export async function saveAudioFile(file: File): Promise<string> {
   return id
 }
 export async function readAudioFile(id: string): Promise<Blob> {
+  if (id.startsWith('bundled:')) {
+    const url = bundledAudioUrl(id)
+    if (!url) throw new Error('项目内置音频不存在，请重新拉取完整项目。')
+    const response = await fetch(url)
+    if (!response.ok) throw new Error('无法读取项目内置音频，请检查本地网页服务。')
+    return response.blob()
+  }
   const db = await openAudioDb()
   try {
     return await new Promise<Blob>((resolve, reject) => {
