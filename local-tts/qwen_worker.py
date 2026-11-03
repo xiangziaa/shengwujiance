@@ -5,12 +5,13 @@ os.environ['TRANSFORMERS_OFFLINE'] = '1'
 import io
 import json
 import threading
+import time
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import torch
 import soundfile as sf
 from qwen_tts import Qwen3TTSModel
-from qwen_style import instruction
+from qwen_style import instruction, GENERATION_OPTIONS
 from qwen_voices import SPEAKERS
 
 ROOT = Path(__file__).resolve().parent
@@ -32,7 +33,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == '/health':
-            self.reply(200, {'service':'xiaoan-qwen-worker', 'ready': MODEL is not None})
+            self.reply(200, {'service':'xiaoan-qwen-worker', 'ready': MODEL is not None, 'busy': LOCK.locked()})
         else:
             self.reply(404, {'error':'Not found'})
 
@@ -52,8 +53,18 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(503, {'error':'GPU worker busy'}); return
         try:
             torch.manual_seed(42)
-            wavs, sample_rate = MODEL.generate_custom_voice(text=text,language='Chinese',speaker=speaker,instruct=instruction(rate),max_new_tokens=2048,temperature=.65)
+            started = time.monotonic()
+            # The Qwen wrapper drops max_time kwargs: configure the actual talker.
+            MODEL.model.talker.generation_config.max_time = 120
+            wavs, sample_rate = MODEL.generate_custom_voice(
+                text=text, language='Chinese', speaker=speaker,
+                instruct=instruction(rate), max_new_tokens=2048, **GENERATION_OPTIONS)
+            elapsed = time.monotonic() - started
             samples = wavs[0]
+            print('Generated full utterance', len(text), 'chars in', round(elapsed, 2), 'seconds;', round(len(samples) / sample_rate, 2), 'seconds audio', flush=True)
+            if elapsed >= 120 or len(samples) / sample_rate >= 169:
+                self.reply(504, {'error':'整条语音生成超时或未正常结束，未保存不完整音频，请重试或缩短内容。'})
+                return
             output = io.BytesIO()
             sf.write(output, samples, sample_rate, format='WAV', subtype='PCM_16')
             self.reply(200, output.getvalue(), 'audio/wav')

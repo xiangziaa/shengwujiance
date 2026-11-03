@@ -1,4 +1,4 @@
-"""Verify the shipped 60-file preset matrix; optionally test local HTTP playback."""
+"""Verify the current preset matrix; optionally test local HTTP playback."""
 import argparse
 import hashlib
 import json

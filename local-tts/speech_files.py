@@ -7,7 +7,7 @@ import re
 import tempfile
 import wave
 from pathlib import Path
-from qwen_style import pace
+from qwen_style import pace, VOICE_REVISION
 from qwen_voices import SPEAKERS
 
 ROOT = Path(__file__).resolve().parent / 'audio'
@@ -19,10 +19,8 @@ def normalize_text(text):
     return text.strip()
 
 def path_for(text, voice, rate):
-    # Bump the revision when model or synthesis instructions change.
-    # Standard pace is unchanged, so preserve the pre-generated defaults.
-    # All old stretched Qwen files are excluded by a new revision and pace key.
-    identity = [2, normalize_text(text), voice, pace(rate)] if voice.startswith('qwen:') and rate != 1 else [1, normalize_text(text), voice, float(rate)]
+    # Do not mix older stochastic voices with the stable decoding profile.
+    identity = [VOICE_REVISION, normalize_text(text), voice, pace(rate)]
     key = json.dumps(identity, ensure_ascii=False)
     return ROOT / voice.replace(':', '-') / (hashlib.sha256(key.encode()).hexdigest() + '.wav')
 
@@ -57,3 +55,29 @@ def write(text, voice, rate, audio):
 
 def has_voice(voice):
     return any((ROOT / voice.replace(':', '-')).glob('*.wav'))
+
+def clear():
+    """Remove generated speech only, never recurse into models or linked folders."""
+    def linked(path):
+        return path.is_symlink() or (hasattr(path, 'is_junction') and path.is_junction())
+    if linked(ROOT):
+        raise ValueError('Audio directory must not be a link')
+    root = ROOT.resolve()
+    candidates = []
+    for voice in VOICES:
+        directory = ROOT / voice.replace(':', '-')
+        if linked(directory) or directory.resolve().parent != root:
+            continue
+        for path in directory.glob('*.wav'):
+            if re.fullmatch(r'[0-9a-f]{64}\.wav', path.name) and not linked(path) and path.resolve().parent == directory.resolve():
+                candidates.append(path)
+    for name in ['defaults.json', 'defaults-all.json', 'files.json']:
+        path = ROOT / name
+        if path.is_file() and not linked(path) and path.resolve().parent == root:
+            candidates.append(path)
+    deleted = 0
+    for path in candidates:
+        path.unlink(missing_ok=True)
+        if path.suffix == '.wav':
+            deleted += 1
+    return deleted

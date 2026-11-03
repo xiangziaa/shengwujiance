@@ -6,11 +6,59 @@ import json
 import hashlib
 import threading
 import urllib.request
+import urllib.error
 from pathlib import Path
 from unittest.mock import patch
 import speech_files
 
 class SpeechFilesTest(unittest.TestCase):
+    def test_clear_endpoint_confirmation_and_busy_guard(self):
+        import server
+        with patch.object(speech_files, 'clear', return_value=3) as clear:
+            http = server.ThreadingHTTPServer(('127.0.0.1', 0), server.Handler)
+            thread = threading.Thread(target=http.serve_forever, daemon=True)
+            thread.start()
+            def request(confirm):
+                return urllib.request.urlopen(urllib.request.Request(f'http://127.0.0.1:{http.server_port}/audio/clear', data=json.dumps({'confirm': confirm}).encode(), headers={'Content-Type': 'application/json'}), timeout=2)
+            try:
+                with self.assertRaises(urllib.error.HTTPError) as error:
+                    request(False)
+                self.assertEqual(error.exception.code, 400)
+                server.LOCK.acquire()
+                try:
+                    with self.assertRaises(urllib.error.HTTPError) as error:
+                        request(True)
+                    self.assertEqual(error.exception.code, 409)
+                    clear.assert_not_called()
+                finally:
+                    server.LOCK.release()
+                with request(True) as response:
+                    self.assertEqual(json.load(response), {'deleted': 3})
+                clear.assert_called_once()
+            finally:
+                http.shutdown(); http.server_close(); thread.join()
+
+    def test_clear_only_generated_audio_and_manifests(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(speech_files, 'ROOT', Path(directory) / 'audio'):
+            root = speech_files.ROOT
+            voice = root / 'qwen-vivian'
+            voice.mkdir(parents=True)
+            generated = voice / ('a' * 64 + '.wav')
+            generated.write_bytes(b'generated')
+            custom = voice / 'keep-not-generated.wav'
+            custom.write_bytes(b'keep')
+            manifest = root / 'files.json'
+            manifest.write_text('{}')
+            model = Path(directory) / 'models' / 'model.bin'
+            model.parent.mkdir()
+            model.write_bytes(b'keep-model')
+            self.assertEqual(speech_files.clear(), 1)
+            self.assertFalse(generated.exists())
+            self.assertFalse(manifest.exists())
+            self.assertTrue(custom.exists())
+            self.assertTrue(model.exists())
+            self.assertEqual(speech_files.clear(), 0)
+
     def test_qwen_pace_cache_migration(self):
         from qwen_style import instruction, INSTRUCTION
         self.assertEqual(instruction(1), INSTRUCTION)
@@ -20,8 +68,12 @@ class SpeechFilesTest(unittest.TestCase):
             old_key = json.dumps([1, '测试', 'qwen:vivian', float(rate)], ensure_ascii=False)
             old_name = hashlib.sha256(old_key.encode()).hexdigest() + '.wav'
             new_name = speech_files.path_for('测试', 'qwen:vivian', rate).name
-            self.assertEqual(new_name == old_name, rate == 1)
-        self.assertEqual(speech_files.path_for('测试', 'qwen:vivian', 1.1), speech_files.path_for('测试', 'qwen:vivian', 1.5))
+            self.assertNotEqual(new_name, old_name)
+        self.assertEqual(speech_files.path_for('测试', 'qwen:vivian', 1.1), speech_files.path_for('测试', 'qwen:vivian', 1.2))
+        self.assertNotEqual(speech_files.path_for('测试', 'qwen:vivian', 1.15), speech_files.path_for('测试', 'qwen:vivian', 1.3))
+        self.assertIn('较快', instruction(1.3))
+        self.assertIn('更快', instruction(1.5))
+        self.assertNotEqual(speech_files.path_for('测试', 'qwen:vivian', 1.3), speech_files.path_for('测试', 'qwen:vivian', 1.5))
         self.assertNotEqual(speech_files.path_for('测试', 'qwen:vivian', .85), speech_files.path_for('测试', 'qwen:vivian', 1.15))
 
     def test_http_cached_playback_without_gpu_and_while_busy(self):

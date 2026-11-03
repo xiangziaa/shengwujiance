@@ -12,7 +12,7 @@ import speech_files
 from qwen_voices import SPEAKERS
 
 ROOT = Path(__file__).resolve().parent
-PACES = [('slow', 0.85), ('normal', 1.0), ('fast', 1.15)]
+PACES = [('slow', 0.85), ('normal', 1.0), ('fast', 1.15), ('faster', 1.3), ('fastest', 1.5)]
 
 def presets():
     source = (ROOT.parent / 'frontend/src/utils/voiceMappings.ts').read_text(encoding='utf-8')

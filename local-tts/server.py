@@ -2,6 +2,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import math
 import threading
+import urllib.error
 import engines
 import speech_files
 
@@ -37,9 +38,30 @@ class Handler(BaseHTTPRequestHandler):
             'service': 'xiaoan-local-tts', 'ready': bool(available),
             'voices': available, 'defaultVoice': engines.DEFAULT_VOICE,
             'errors': engines.ERRORS,
+            'busy': LOCK.locked(),
         })
 
     def do_POST(self):
+        if self.path == '/audio/clear':
+            try:
+                length = int(self.headers.get('Content-Length', '0'))
+                if not 0 < length <= 1000 or self.headers.get_content_type() != 'application/json':
+                    raise ValueError()
+                if json.loads(self.rfile.read(length)).get('confirm') is not True:
+                    raise ValueError()
+            except (ValueError, AttributeError):
+                self.reply(400, {'error': '请确认清空本地语音文件。'})
+                return
+            if not LOCK.acquire(blocking=False):
+                self.reply(409, {'error': '正在生成语音，请等待生成结束后再清空。'})
+                return
+            try:
+                self.reply(200, {'deleted': speech_files.clear()})
+            except (OSError, ValueError):
+                self.reply(500, {'error': '部分文件未能清空，请检查目录权限后重试。'})
+            finally:
+                LOCK.release()
+            return
         if self.path not in ['/tts', '/prepare']:
             self.reply(404, {'error': 'Not found'})
             return
@@ -74,14 +96,17 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(503, {'error': '这条语音尚未生成，请启动 Qwen 服务后保存全部设置。'})
             return
         if not LOCK.acquire(blocking=False):
-            self.reply(503, {'error': 'Local model busy; retry shortly'})
+            self.reply(503, {'error': '模型正在生成上一条语音，请稍后重试。停止试听后，后台生成仍可能需要一段时间结束。'})
             return
         try:
             audio = engines.synthesize(text, voice, rate)
             speech_files.write(text, voice, rate, audio)
             deliver(audio, False)
-        except Exception:
-            self.reply(500, {'error': 'Speech synthesis failed'})
+        except urllib.error.HTTPError as exc:
+            self.reply(exc.code if exc.code in (503, 504) else 500, {'error': '模型正在生成其他语音，请稍后重试。' if exc.code == 503 else '生成耗时过长，请缩短播报内容后重试。' if exc.code == 504 else 'Qwen 生成失败，请查看模型服务日志。'})
+        except Exception as exc:
+            print('Speech synthesis failed:', repr(exc), flush=True)
+            self.reply(500, {'error': '语音生成或文件保存失败，请检查本地服务日志。'})
         finally:
             LOCK.release()
 
