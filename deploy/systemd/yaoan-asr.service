@@ -1,0 +1,18 @@
+[Unit]
+Description=Yaoan Zhijian Paraformer ASR
+After=network.target
+
+[Service]
+Type=simple
+User=yaoan-asr
+Group=yaoan-asr
+WorkingDirectory=/opt/yaoan-zhijian/current/asr
+ExecStart=/opt/yaoan-zhijian/runtime/asr-venv/bin/python -u /opt/yaoan-zhijian/current/asr/server.py
+Environment=OMP_NUM_THREADS=2
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

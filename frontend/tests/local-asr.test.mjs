@@ -15,7 +15,7 @@ class AudioContext {
   createScriptProcessor() { return processor = { connect() {}, disconnect() {} } }
 }
 vm.runInNewContext(code, { exports, AbortController, AbortSignal, DOMException, AudioContext,
-  window: { AudioContext }, navigator: { mediaDevices: { getUserMedia: () => new Promise(resolve => { releaseMicrophone = resolve }) } },
+  window: { AudioContext, location: { hostname: 'localhost' } }, navigator: { mediaDevices: { getUserMedia: () => new Promise(resolve => { releaseMicrophone = resolve }) } },
   fetch: async (url, options) => {
     assert.ok(url.startsWith('http://127.0.0.1:8767/'))
     if (url.endsWith('/recognize')) { posted++; assert.ok(options.body.byteLength >= 3200); return { ok: true, json: async () => ({ text: '异常预警' }) } }
@@ -42,3 +42,12 @@ assert.equal(stopped, 2)
 assert.equal(closed, 1)
 assert.equal(processor.onaudioprocess, null)
 console.log('PASS: local-only ASR, PCM segmentation, result delivery, cancellation and microphone cleanup')
+
+for (const hostname of ['localhost', '127.0.0.1', '[::1]', '47.95.111.67', 'example.com']) {
+  const configured = {}
+  vm.runInNewContext(code, { exports: configured, window: { location: { hostname } } })
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
+  assert.equal(configured.ASR_LOCAL, local)
+  assert.equal(configured.ASR_URL, local ? 'http://127.0.0.1:8767' : '/asr')
+}
+console.log('PASS: local development and same-origin server ASR routing')

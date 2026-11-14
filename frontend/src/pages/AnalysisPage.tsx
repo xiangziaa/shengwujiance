@@ -61,7 +61,7 @@ export function AnalysisPage() {
 
       <div className="sample-info-strip">
         <div><span className="info-icon"><PackageCheck size={19} /></span><small>样本名称</small><b>{sample.name}</b></div>
-        <div><span className="info-icon"><Layers3 size={19} /></span><small>样本类型</small><b>粮食 · {sample.type}</b></div>
+        <div><span className="info-icon"><Layers3 size={19} /></span><small>样本类型</small><b>中药材 · {sample.type}</b></div>
         <div><span className="info-icon"><MapPin size={19} /></span><small>样品来源</small><b>{sample.source}</b></div>
         <div><span className="info-icon"><Building2 size={19} /></span><small>送检单位</small><b>{sample.submitter}</b></div>
         <div><span className="info-icon"><CalendarDays size={19} /></span><small>采样时间</small><b>{sample.collectedAt}</b></div>
@@ -90,7 +90,7 @@ export function AnalysisPage() {
       )}
 
       <section className="analysis-action-bar">
-        <div><Bot size={20} /><span><strong>综合判读已完成</strong>当前结论：内部风险 {assessment.level} · 法定限值项目{assessment.legallyCompliant ? '均未超限' : '存在超限'}</span></div>
+        <div><Bot size={20} /><span><strong>综合判读已完成</strong>当前结论：内部风险 {assessment.level} · 法定限值项目{assessment.legallyCompliant === null ? '待补测' : assessment.legallyCompliant ? '均未超限' : '存在超限'}</span></div>
         <Button size="large" icon={<UserCheck size={18} />} onClick={() => setReviewOpen(true)}>人工复核</Button>
         <Button size="large" icon={<FileText size={18} />} onClick={generateReport}>生成报告</Button>
         <Button type="primary" size="large" icon={<Send size={18} />} onClick={submitJudgement}>提交判读</Button>

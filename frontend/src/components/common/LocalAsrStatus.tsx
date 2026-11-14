@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Alert, Button, Tag } from 'antd'
 import { Mic, Square, Trash2 } from 'lucide-react'
 import { useLocalAsr } from '../../utils/useLocalAsr'
-import { LocalRecognition, localAsrSupported } from '../../utils/localAsr'
+import { ASR_LOCAL, LocalRecognition, localAsrSupported } from '../../utils/localAsr'
 import { matchVoiceMapping } from '../../utils/voiceMappings'
 
 export function LocalAsrStatus() {
@@ -26,7 +26,7 @@ export function LocalAsrStatus() {
   useEffect(() => {
     if (asr.status === 'disconnected' && recognition.current) {
       stop()
-      setListenError('本地识别服务已断开，监听已停止。连接恢复后请重新开始监听。')
+      setListenError('识别服务已断开，监听已停止。连接恢复后请重新开始监听。')
     }
   }, [asr.status])
   const start = () => {
@@ -49,13 +49,14 @@ export function LocalAsrStatus() {
     }
     current.onerror = event => {
       if (recognition.current !== current) return
-      setListenError(event.error === 'not-allowed' ? '麦克风权限被拒绝，请允许此页面使用麦克风后重试。' : '无法使用麦克风或本地识别服务，请检查设备与服务后重试。')
+      setListenError(event.error === 'not-allowed' ? '麦克风权限被拒绝，请允许此页面使用麦克风后重试。' : '无法使用麦克风或识别服务，请检查设备与服务后重试。')
       stop()
     }
     current.onend = () => { if (recognition.current === current) { recognition.current = null; setListenState('idle') } }
-    try { current.start() } catch { stop(); setListenError('监听启动失败，请检查麦克风与本地服务后重试。') }
+    try { current.start() } catch { stop(); setListenError('监听启动失败，请检查麦克风与识别服务后重试。') }
   }
-  const label = { checking: '正在检测本地识别', connected: '本地识别已连接', disconnected: '本地识别未连接' }[asr.status]
+  const serviceName = ASR_LOCAL ? '本地识别' : '服务器识别'
+  const label = { checking: `正在检测${serviceName}`, connected: `${serviceName}已连接`, disconnected: `${serviceName}未连接` }[asr.status]
   return <section className="local-tts-status details local-asr-status" aria-label="语音识别服务">
     <strong>语音识别 · ASR</strong>
     <span role="status" aria-live="polite"><Tag color={asr.status === 'connected' ? 'success' : asr.status === 'disconnected' ? 'error' : 'processing'}>{label}</Tag></span>
@@ -63,10 +64,10 @@ export function LocalAsrStatus() {
     <div>
       {asr.health ? <>
         <p>当前模型：{asr.health.model} · 中文离线识别 · {asr.health.sampleRate / 1000} kHz</p>
-        <p>关键词唤醒和麦克风提问均使用本机识别。说完停顿约 0.6 秒后识别，断网也可使用；播报时暂停监听，结束后自动恢复。</p>
+        <p>{ASR_LOCAL ? '关键词唤醒和麦克风提问均使用本机模型，断网也可使用。' : '关键词唤醒和麦克风提问使用服务器模型，麦克风音频经 HTTPS 发送至当前服务器识别。'}说完停顿约 0.6 秒后识别，播报时暂停监听，结束后自动恢复。</p>
       </> : <p>{asr.error || '正在检查识别服务和模型是否就绪…'}</p>}
       {!localAsrSupported() && <p role="alert">当前页面无法使用麦克风，请使用 Chrome 或 Edge，通过 HTTPS 或 localhost 打开。</p>}
-      {asr.status === 'disconnected' && <p>在使用网页的这台电脑上运行 <code>start-dev.bat</code>，然后重新检测。首次安装运行 <code>local-asr/setup.bat</code>。</p>}
+      {asr.status === 'disconnected' && <p>{ASR_LOCAL ? <>在使用网页的这台电脑上运行 <code>start-dev.bat</code>，然后重新检测。首次安装运行 <code>local-asr/setup.bat</code>。</> : '请检查服务器的 ASR 服务状态，恢复后点击重新检测。'}</p>}
       <p>每 15 秒自动检测连接。点击下方“开始监听”并允许麦克风，即可在此测试；连接检测本身不会开启录音。</p>
     </div>
     <div className="asr-listen-panel">

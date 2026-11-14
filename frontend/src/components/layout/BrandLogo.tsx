@@ -1,12 +1,12 @@
-import { Wheat } from 'lucide-react'
+import { Leaf } from 'lucide-react'
 
 export function BrandLogo() {
   return (
     <div className="brand-logo">
-      <div className="brand-mark"><Wheat size={25} strokeWidth={2.1} /></div>
+      <div className="brand-mark"><Leaf size={25} strokeWidth={2.1} /></div>
       <div>
-        <strong>粮安智检 <b>2.0</b></strong>
-        <span>守护粮食安全 · 智检引领未来</span>
+        <strong>药安智检</strong>
+        <span>药安智检 · 科技守护中药安全</span>
       </div>
     </div>
   )

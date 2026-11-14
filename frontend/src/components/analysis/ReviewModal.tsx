@@ -23,7 +23,7 @@ export function ReviewModal({ open, onClose, onSubmit, existing }: ReviewModalPr
   useEffect(() => {
     if (!open) return
     form.setFieldsValue(existing ? { ...existing, reviewedAt: dayjs(existing.reviewedAt) } : {
-      conclusion: '建议复检后收储', agreed: true, reviewer: '张检验', reviewedAt: dayjs(), comment: '同意系统协同风险提示，建议优先复检 DON 与 ZEN。',
+      conclusion: '建议复检后判定', agreed: true, reviewer: '张检验', reviewedAt: dayjs(), comment: '建议复核黄曲霉毒素 B₁、四类总量及产毒菌株检测结果。',
     })
   }, [existing, form, open])
 
@@ -35,7 +35,7 @@ export function ReviewModal({ open, onClose, onSubmit, existing }: ReviewModalPr
   return (
     <Modal title="人工复核" open={open} onCancel={onClose} onOk={handleOk} okText="提交复核" width={620}>
       <Form<ReviewFormValues> form={form} layout="vertical">
-        <Form.Item name="conclusion" label="复核结论" rules={[{ required: true }]}><Select options={['同意收储', '建议复检后收储', '暂缓流转', '不予通过'].map((value) => ({ value, label: value }))} /></Form.Item>
+        <Form.Item name="conclusion" label="复核结论" rules={[{ required: true }]}><Select options={['同意入库', '建议复检后判定', '暂缓流转', '不予通过'].map((value) => ({ value, label: value }))} /></Form.Item>
         <Form.Item name="agreed" label="是否同意算法结果" rules={[{ required: true }]}><Radio.Group options={[{ label: '同意', value: true }, { label: '不同意', value: false }]} /></Form.Item>
         <Form.Item name="comment" label="复核说明" rules={[{ required: true, message: '请填写复核说明' }]}><Input.TextArea rows={4} maxLength={300} showCount /></Form.Item>
         <div className="modal-form-grid">

@@ -1,3 +1,5 @@
+import { detectionSamples } from './data'
+
 // Fixed reference dataset, transcribed from the supplied worksheets.
 export const elisaStandardHeaders = ['编号', '浓度', 'OD值-1', 'OD值-2', '平均OD值', 'Log(Conc.)', 'Logit B/Bo']
 export const elisaStandardRows = [
@@ -8,12 +10,10 @@ export const elisaStandardRows = [
   ['标准5', '50', '0.3397', '0.3201', '0.330', '1.699', '-0.71'],
 ]
 export const elisaSampleHeaders = ['编号', 'OD值-1', 'OD值-2', '平均OD值', 'Logit B/Bo', '计算浓度', '稀释倍数', '最终浓度']
-export const elisaSampleRows = [
-  ['样品1', '0.137', '0.1219', '0.129', '-1.166', '119.781', '1.00', '119.781'],
-  ['样品2', '1.7538', '1.9914', '1.873', '1.081', '1.744', '1.00', '1.744'],
-  ['样品3', '1.9141', '1.7843', '1.849', '1.015', '1.976', '1.00', '1.976'],
-  ['样品4', '2.2412', '1.7875', '2.014', '2.169', '0.225', '1.00', '0.225'],
-]
+export const elisaSampleRows = detectionSamples.map(sample => [
+  sample.name, ...sample.od, sample.averageOd, sample.logit,
+  sample.concentration.toFixed(3), '1.00', sample.concentration.toFixed(3),
+])
 // Fixed full-precision points from the reference OD pairs; table cells remain rounded.
 export const elisaCurvePoints = [
   [0.3010299956639812, 1.002763282802094],

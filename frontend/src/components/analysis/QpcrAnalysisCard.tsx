@@ -1,23 +1,30 @@
 import { Alert, Descriptions, Segmented, Space, Tag } from 'antd'
 import { useMemo, useState } from 'react'
-import qpcrReference from '../../assets/qpcr-reference.png'
+import { detectionSamples } from '../../mock/data'
+import { EChart } from '../common/EChart'
 import { SectionPanel } from '../common/SectionPanel'
-import { getQpcrResult } from '../../utils/qpcr'
+import { getSampleQpcrResult, QPCR_THRESHOLD } from '../../utils/qpcr'
 
-const groups = ['A组', 'B组', 'C组', 'D组']
-const ctValues = ['15.238', '15.223', '15.223']
+const groups = detectionSamples.map(sample => sample.name)
 
 export function QpcrAnalysisCard() {
-  const [group, setGroup] = useState('A组')
-  // All groups use the requested fixed reference presentation.
-  const result = useMemo(() => getQpcrResult('A1'), [])
+  const [group, setGroup] = useState(groups[0])
+  const sampleIndex = groups.indexOf(group)
+  const result = useMemo(() => getSampleQpcrResult(sampleIndex), [sampleIndex])
+  const ctValues = detectionSamples[sampleIndex].ct
 
   const qualityColor = result.curveQuality === '正常' ? 'green' : result.curveQuality === '可疑' ? 'orange' : 'red'
 
   return (
     <SectionPanel className="analysis-module qpcr-module" title="qPCR 分析" subtitle="扩增曲线 · Ct 值 · 曲线质量" extra={<Space><Tag color={qualityColor}>曲线{result.curveQuality}</Tag></Space>}>
       <div className="well-switch"><span>分组</span><Segmented block value={group} options={groups} onChange={(value) => setGroup(String(value))} /></div>
-      <figure className="qpcr-reference-chart"><img src={qpcrReference} width={898} height={392} alt={`${group} qPCR 扩增曲线：白色背景、浅灰色水平分带和网格及蓝色扩增曲线和阈值线，纵轴范围 -200 至 1200。`} /></figure>
+      <EChart height={260} option={{
+        animation: false,
+        tooltip: { trigger: 'axis' },
+        xAxis: { type: 'value', name: '循环数', min: 1, max: 40 },
+        yAxis: { type: 'value', name: '荧光值', min: 0, max: 1400 },
+        series: [{ name: group, type: 'line', showSymbol: false, data: result.curve.map(point => [point.cycle, point.fluorescence]), markLine: { data: [{ yAxis: QPCR_THRESHOLD, name: '阈值' }] } }],
+      }} />
       <Descriptions className="qpcr-metrics" size="small" column={4} bordered items={[
         { key: 'gene', label: '目标基因', children: result.targetGene },
         { key: 'ct', label: 'Ct 值', children: <div className="qpcr-ct-values">{ctValues.map((value, index) => <span key={index}>{value}</span>)}</div> },

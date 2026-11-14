@@ -61,16 +61,16 @@ export interface QpcrResult {
 export interface ToxinResultInput {
   key: string
   name: string
-  value: number
+  value: number | null
   limit: number
   unit: string
 }
 
 export interface ToxinResult extends ToxinResultInput {
-  ratio: number
+  ratio: number | null
   nearLimit: boolean
-  riskLabel: '低风险' | '关注' | '预警' | '超标'
-  legallyCompliant: boolean
+  riskLabel: '待检测' | '低风险' | '关注' | '预警' | '超标'
+  legallyCompliant: boolean | null
 }
 
 export interface RiskAssessment {
@@ -80,7 +80,7 @@ export interface RiskAssessment {
   actions: string[]
   synergyRules: string[]
   multiToxin: boolean
-  legallyCompliant: boolean
+  legallyCompliant: boolean | null
   toxins: ToxinResult[]
 }
 

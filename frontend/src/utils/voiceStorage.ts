@@ -18,6 +18,12 @@ export function writeVoiceSetting(key: string, value: unknown) {
   } else localStorage.setItem(key, JSON.stringify(value))
 }
 
+export function writeVoiceSettings(values: Record<string, unknown>) {
+  const raw = localStorage.getItem(VOICE_SETTINGS_KEY)
+  const saved = raw ? JSON.parse(raw) : {}
+  localStorage.setItem(VOICE_SETTINGS_KEY, JSON.stringify({ ...saved, ...values }))
+}
+
 // Commit all settings in a single write: failure cannot leave a partial save.
 export function saveVoiceSettings(mappings: unknown, rate?: number, voice?: string) {
   const raw = localStorage.getItem(VOICE_SETTINGS_KEY)

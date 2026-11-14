@@ -57,7 +57,7 @@ export function VoiceSettingsPage() {
   }
   return <main className="xiaoan-settings-shell"><div className="page page-enter voice-settings-page audio-settings-page">
     <PageHeading title="小安设置" description="为关键词选择音频并填写提示内容，触发时同步显示在小安聊天框" actions={<Link to={returnTo} className="voice-back-link"><ArrowLeft size={16} />返回工作页面</Link>} />
-    <Alert type="info" showIcon title="直接播放音频，支持项目内置默认配置" description="项目内置的关键词和音频随代码一起提供，新电脑首次打开即可使用。自行选择的 MP3、WAV 等音频（单个不超过 50 MB）保存在当前浏览器中，换浏览器或电脑后需重新选择。修改后保存生效，无需 TTS 服务；离线时请在本机启动网页。" />
+    <Alert type="info" showIcon title="默认使用最新版讲稿与晓晓播报" description="首次升级自动载入最新五段关键词、提示内容和晓晓音频，之后可自由修改并保存。自行选择的 MP3、WAV 等音频（单个不超过 50 MB）保存在当前浏览器中，换浏览器或电脑后需重新选择。离线使用时请在本机启动网页。" />
     <LocalAsrStatus />
     {dirty && <Alert type="warning" showIcon title="有未保存的修改，保存后生效" description="试听使用当前选择，正式触发使用已保存的音频和提示内容。" />}
     <SectionPanel className="voice-rules-panel" title="关键词音频" subtitle={`共 ${rules.length} 条 · ${rules.filter(row => row.audioId).length} 条已选择音频`} extra={<Button disabled={importing} icon={<Plus size={16} />} onClick={() => setRules(rows => [...rows, { id: crypto.randomUUID(), keyword: '', text: '', enabled: true, style: 'bright', voiceURI: '' }])}>添加播报</Button>}>

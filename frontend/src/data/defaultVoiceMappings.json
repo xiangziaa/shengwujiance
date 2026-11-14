@@ -1,57 +1,57 @@
 [
   {
-    "id": "857b1225-8a6f-497a-a27c-f1c58b63ecb4",
-    "keyword": "霉菌结果判定情况",
-    "text": "一，二，三，四号样品qpcr检测结果已连接国家风险评估中心，一号样品:阴性;二号样品:阳性;三号样品:阳性;四号样品:阳性。污染源头批次已自动锁定。",
+    "id": "b2a3f658-6fa5-4568-9f60-633b6ce66fac",
+    "keyword": "接收任务",
+    "text": "药安智检团队，你们好！某中药饮片生产企业SZR-20261215批次酸枣仁，经药安智检AI平台初筛预警，黄曲霉毒素B1风险阳性，企业提交复检确证申请。AI智检平台已锁定该批次4份风险留样样品，请严格遵照《中国药典》2020年版开展菌毒双检、结果复核，2小时内出具质量检验报告及风险处置建议。",
     "enabled": true,
     "style": "bright",
     "voiceURI": "",
     "alertBeforeSpeech": false,
-    "audioId": "bundled:89287d980dd2fa5aa4665348f374240ac00a12fa79e180c89c89439a25c8be90.mp3",
-    "audioName": "小安-霉菌结果判定情况.mp3"
+    "audioId": "bundled:3d4682386c4809b1747dad89926cb54dfbb974f2ad9b7af3ed23fe91dc31bc51.mp3",
+    "audioName": "小安-晓晓-接收任务.mp3"
   },
   {
-    "id": "b2a3f658-6fa5-4568-9f60-633b6ce66fac",
-    "keyword": "领取今天的检测任务",
-    "text": "粮安智检团队，你们好，AI质检平台检测到某粮站某批次玉米送检样品数据存在异常，已自动标记4份玉米样品进入复检队列。请前往现场完成黄曲霉毒素B1与产毒菌株双指标检测、结果复核，并出具检测报告。",
+    "id": "857b1225-8a6f-497a-a27c-f1c58b63ecb4",
+    "keyword": "霉菌结果判定情况",
+    "text": "1、2、3、4号样品qPCR检测结果已连接国家风险评估中心比对，1号样品：阴性；2号样品：阳性；3号样品：阳性；4号样品：阳性。污染源头批次已自动锁定。",
     "enabled": true,
     "style": "bright",
     "voiceURI": "",
     "alertBeforeSpeech": false,
-    "audioId": "bundled:0ce7002c0d3d7a9b3f4040f1d85960eabf89baa987e30f20da038c2681871608.mp3",
-    "audioName": "小安-领取今天的检测任务.mp3"
+    "audioId": "bundled:6bd51ed2eb2a9a7802f4d1cfbc07dfec0eb1bec47f5bf521569b6a71f58d0629.mp3",
+    "audioName": "小安-晓晓-霉菌结果判定情况.mp3"
   },
   {
     "id": "cc14373a-e8c2-44ac-8c8b-ab3013e8d723",
-    "keyword": "最新的国标要求",
-    "text": "样品1的浓度为119.781ug/kg;样品2的浓度为1.744ug/kg;样品3的浓度为1.976ug/kg;样品4的浓度为0.225ug/kg，异常预警，1号样品ELISA吸光度值超出标准曲线量程，经回溯前期实验数据，判定为样品稀释倍数不足导致数值超限，系统建议立即复核复测。",
+    "keyword": "样品四的浓度",
+    "text": "异常预警！4号样品ELISA检测吸光度超出标准曲线量程，经回溯前期实验数据，判定为样品稀释倍数不足导致数值超限。按《中国药典》通则2351第三法要求，供试品溶液百分吸光率超出标准曲线范围时须稀释后再测，系统建议立即复核复测。",
     "enabled": true,
     "style": "bright",
     "voiceURI": "",
-    "alertBeforeSpeech": false,
-    "audioId": "bundled:3d72db3ec4d59a5ce6e0085849576379252930622030e588f949c823e7c03e94.mp3",
-    "audioName": "小安-最新的国标要求.mp3"
-  },
-  {
-    "id": "1fb40a53-bbf5-4630-b441-c1626cccc7f7",
-    "keyword": "整理完毕",
-    "text": "报告已生成，检测结果和处置建议已反馈至粮站，一号超标批次已启动UD追溯隔离流程。粒粒皆辛苦，岁岁护粮仓，感谢粮安质检团队!项目依托ELISA与qpcr双线精检，精准排查菌毒隐患，溯源风控，以专业科创担当守护舌尖上的安全。",
-    "enabled": true,
-    "style": "bright",
-    "voiceURI": "",
-    "alertBeforeSpeech": false,
-    "audioId": "bundled:c42b5d79d13e0a2be327ddb4f44b6950ac79328ecd658902e7eab39c2257fbae.mp3",
-    "audioName": "小安-整理完毕.mp3"
+    "alertBeforeSpeech": true,
+    "audioId": "bundled:8a0c06d53fd5ffac1ef8e68ba469998342ae8880dc0120717de825f4a425fb01.mp3",
+    "audioName": "小安-晓晓-样品四的浓度.mp3"
   },
   {
     "id": "1615a670-5074-49be-b7ca-0b1735e0dcb4",
-    "keyword": "酶联免疫吸附检测",
-    "text": "报告已生成，4号样品无菌，未检出毒素，维持现有仓储温湿度，通风等储藏条件不变；二，三号样品：检出产黄曲霉菌株，暂未检出黄曲霉毒素，处于污染早期，立即隔离分区存放，防止交叉污染；一号样品：黄曲霉毒素超标，不可流入市场，启动不合格品处置流程，进行无害化处理或定向处置。追溯污染源头，复盘仓储管控漏洞，处置建议已反馈至粮站。",
+    "keyword": "出具质量检验报告与处置建议",
+    "text": "报告已生成。1号样品：未检出产毒菌株，黄曲霉毒素B₁未超出限量，四类总量待补测，完成复核后由质量负责人决定批次用途。2号、3号样品：检出黄曲霉菌株，黄曲霉毒素暂未超出限量，属于早期污染。建议立即隔离分区存放。讲稿参考工艺为⁶⁰Coγ射线辐照灭菌，辐照剂量5～7kGy，用于评估产毒菌株控制效果。4号样品：黄曲霉毒素B₁超出药典限量，立即启动不合格品处置流程，讲稿参考工艺为⁶⁰Coγ射线辐照降解，辐照剂量8～10kGy，具体适用性需工艺验证，处理后复检毒素残留和活性成分。处理时长由经确认的设备剂量率与装载条件确定。",
     "enabled": true,
     "style": "bright",
     "voiceURI": "",
     "alertBeforeSpeech": false,
-    "audioId": "bundled:216cb314fe63c270ca1896eb9f1f8b93525a76fee6dd0359ef5ca7aaff9bc642.mp3",
-    "audioName": "小安-酶联免疫吸附检测.mp3"
+    "audioId": "bundled:659ba2bfeff00e84dba01540a75a5f8433cb69330cad1c3b3f19fda25f5dfea9.mp3",
+    "audioName": "小安-晓晓-出具质量检验报告与处置建议.mp3"
+  },
+  {
+    "id": "1fb40a53-bbf5-4630-b441-c1626cccc7f7",
+    "keyword": "同频共进",
+    "text": "把好原料关，才守得住中药的根。药安智检，双线聚力！ 以技筑防线，以心护本草，守护群众用药安全！感谢药安智检团队！",
+    "enabled": true,
+    "style": "bright",
+    "voiceURI": "",
+    "alertBeforeSpeech": false,
+    "audioId": "bundled:dfeddb69f2c4f05a412cc7db469e03ed04400e827b9063d3505238b334fa5993.mp3",
+    "audioName": "小安-晓晓-同频共进.mp3"
   }
 ]

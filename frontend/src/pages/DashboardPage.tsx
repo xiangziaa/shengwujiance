@@ -23,8 +23,8 @@ const processSteps = [
 ]
 
 const suggestions = [
-  { text: '近期玉米样本中 DON 检出比例上升，建议加强收购环节批次监测。', type: '风险预警' },
-  { text: '豫北区域样本的 ZEN 关注级占比增高，建议增加该区域抽检频次。', type: '监测建议' },
+  { text: '酸枣仁批次黄曲霉毒素 B₁存在超限风险，建议优先复核4号样品。', type: '风险预警' },
+  { text: '中药生产基地送检批次需同时核对黄曲霉毒素 B₁及四类总量。', type: '监测建议' },
   { text: '当前 ELISA 待测任务集中，建议将 23 个待复核批次优先排入今日复检。', type: '流程优化' },
 ]
 
@@ -106,7 +106,7 @@ export function DashboardPage() {
             columns={[
               { title: '样本编号', dataIndex: 'id', render: (value: string) => <Button type="link" className="table-link" onClick={() => navigate(`/analysis/${value}`)}>{value}</Button> },
               { title: '样本名称', dataIndex: 'name', ellipsis: true },
-              { title: '主要风险', render: (_, sample) => sample.testItems.includes('DON') ? 'DON / ZEN' : sample.testItems[0] },
+              { title: '主要风险', render: (_, sample) => sample.testItems[0] },
               { title: '等级', dataIndex: 'riskLevel', render: (value: Sample['riskLevel']) => <RiskTag level={value} /> },
               { title: '检测时间', dataIndex: 'createdAt', render: (value: string) => value.slice(5) },
             ]}
