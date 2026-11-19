@@ -2,7 +2,7 @@ import { Menu } from 'antd'
 import type { MenuProps } from 'antd'
 import {
   BarChart3, BookOpen, Bot, ClipboardCheck, FileText, FlaskConical,
-  Gauge, MonitorUp, Microscope, ScanSearch, Settings, Leaf,
+  Gauge, MonitorUp, Microscope, ScanSearch, Settings, Wheat,
 } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { BrandLogo } from './BrandLogo'
@@ -41,10 +41,10 @@ export function AppSidebar() {
       />
       <div className="sidebar-visual" aria-hidden="true">
         <BarChart3 className="visual-chart" size={42} />
-        <Leaf className="visual-herb herb-one" size={96} />
-        <Leaf className="visual-herb herb-two" size={72} />
+        <Wheat className="visual-wheat wheat-one" size={96} />
+        <Wheat className="visual-wheat wheat-two" size={72} />
       </div>
-      <div className="sidebar-foot"><span>v2.0.0</span><span className="secure-dot" /> 本地检测数据</div>
+      <div className="sidebar-foot"><span>v2.0.0</span><span className="secure-dot" /> 本地演示数据</div>
     </aside>
   )
 }

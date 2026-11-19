@@ -1,5 +1,4 @@
 import type { QpcrCurve, QpcrResult } from '../types'
-import { detectionSamples } from '../mock/data'
 
 export type WellId = 'A1' | 'A2' | 'A3' | '阳性对照' | '阴性对照'
 
@@ -22,7 +21,8 @@ const profiles: Record<WellId, CurveProfile> = {
 // Mock 荧光单位下的阈值位于 S 型曲线指数增长段，可使 Ct 接近曲线中点。
 export const QPCR_THRESHOLD = 550
 
-export function generateQpcrCurve(well: WellId, profile = profiles[well]): QpcrCurve[] {
+export function generateQpcrCurve(well: WellId): QpcrCurve[] {
+  const profile = profiles[well]
   return Array.from({ length: 40 }, (_, index) => {
     const cycle = index + 1
     const logistic = profile.amplitude / (1 + Math.exp(-profile.growth * (cycle - profile.midpoint)))
@@ -43,9 +43,7 @@ export function analyzeQpcrCurve(curve: QpcrCurve[], threshold = QPCR_THRESHOLD)
 
   const differences = curve.slice(1).map((point, index) => point.fluorescence - curve[index].fluorescence)
   const maxSlope = Math.max(...differences)
-  // Keep the baseline window ahead of early amplification signals.
-  const baselineCycles = ctValue === null ? 10 : Math.min(10, Math.max(3, Math.floor(ctValue - 8)))
-  const baselineValues = curve.slice(0, baselineCycles).map((point) => point.fluorescence)
+  const baselineValues = curve.slice(0, 10).map((point) => point.fluorescence)
   const baselineMean = baselineValues.reduce((sum, value) => sum + value, 0) / baselineValues.length
   const baselineNoise = Math.sqrt(
     baselineValues.reduce((sum, value) => sum + (value - baselineMean) ** 2, 0) / baselineValues.length,
@@ -60,7 +58,7 @@ export function analyzeQpcrCurve(curve: QpcrCurve[], threshold = QPCR_THRESHOLD)
   const result: QpcrResult['result'] = ctValue === null ? '阴性' : ctValue < 34 ? '阳性' : '可疑'
 
   return {
-    targetGene: 'afT',
+    targetGene: 'Tri5',
     ctValue,
     result,
     efficiency: Number(Math.min(99.5, 90 + maxSlope / 18).toFixed(1)),
@@ -74,13 +72,4 @@ export function analyzeQpcrCurve(curve: QpcrCurve[], threshold = QPCR_THRESHOLD)
 
 export function getQpcrResult(well: WellId): QpcrResult {
   return analyzeQpcrCurve(generateQpcrCurve(well))
-}
-
-export function getSampleQpcrResult(index: number): QpcrResult {
-  const sample = detectionSamples[index] ?? detectionSamples[0]
-  if (sample.qpcr === '阴性') return getQpcrResult('阴性对照')
-  const ctValue = sample.ct.reduce((total, value) => total + Number(value), 0) / sample.ct.length
-  const profile = { ...profiles.A1, midpoint: ctValue + Math.log(profiles.A1.amplitude / (QPCR_THRESHOLD - profiles.A1.baseline) - 1) / profiles.A1.growth }
-  const result = analyzeQpcrCurve(generateQpcrCurve('A1', profile))
-  return { ...result, ctValue: Number(ctValue.toFixed(3)), result: sample.qpcr }
 }

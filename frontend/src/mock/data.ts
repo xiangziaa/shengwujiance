@@ -1,25 +1,15 @@
 import type { KnowledgeArticle, Report, Sample, StandardPoint, ToxinResultInput } from '../types'
 import dayjs from 'dayjs'
 
-const names = ['酸枣仁', '远志', '薏苡仁', '柏子仁', '桃仁', '杏仁', '莲子', '陈皮']
+const names = ['玉米', '小麦', '玉米粉', '稻谷', '饲料', '大豆', '麦麸', '玉米胚芽粕']
 const units = [
-  '中药饮片生产企业',
-  '中药材质量检测中心',
-  '酸枣仁种植生产基地',
-  '中药生产一线质控室',
-  '道地药材生产基地',
-  '中药制药企业质量管理部',
+  '某粮站',
+  '黑龙江省粮食质量检测中心',
+  '山东省饲料质量检验所',
+  '河北省农业质量检测中心',
+  '郑州国家粮食储备库',
+  '豫北粮油集团有限公司',
 ]
-
-// Existing ELISA reference values are ordered to match the supplied presentation.
-// No four-aflatoxin total was supplied, so it remains unmeasured.
-export const detectionSamples = [
-  { name: '样品1', od: ['2.2412', '1.7875'], averageOd: '2.014', logit: '2.169', concentration: 0.225, ct: ['40', '40', '40'], qpcr: '阴性' as const },
-  { name: '样品2', od: ['1.7538', '1.9914'], averageOd: '1.873', logit: '1.081', concentration: 1.744, ct: ['31.735', '31.737', '31.745'], qpcr: '阳性' as const },
-  { name: '样品3', od: ['1.9141', '1.7843'], averageOd: '1.849', logit: '1.015', concentration: 1.976, ct: ['39.863', '39.799', '39.826'], qpcr: '阳性' as const },
-  { name: '样品4', od: ['0.137', '0.1219'], averageOd: '0.129', logit: '-1.166', concentration: 119.781, ct: ['15.238', '15.223', '15.223'], qpcr: '阳性' as const },
-]
-
 const statuses: Sample['status'][] = ['检测中', '待复核', '待筛查', '已完成', '待判读', '待登记']
 const risks: Sample['riskLevel'][] = ['中风险', '高风险', '低风险', '安全', '中风险', '低风险']
 
@@ -35,7 +25,7 @@ export const createMockSamples = (now = dayjs()): Sample[] => Array.from({ lengt
     id: `S${dateCode}${String(number).padStart(4, '0')}`,
     name: `${names[index % names.length]}-${dateCode}-${String(number).padStart(2, '0')}`,
     type: names[index % names.length],
-    source: index % 3 === 0 ? '基地采样' : index % 3 === 1 ? '企业送检' : '生产一线抽检',
+    source: index % 3 === 0 ? '田间采样' : index % 3 === 1 ? '企业送检' : '粮库抽检',
     submitter: units[index % units.length],
     batchNo: `B${day.format('YYMMDD')}${String(index + 1).padStart(3, '0')}`,
     weight: Number((0.8 + (index % 5) * 0.25).toFixed(2)),
@@ -43,8 +33,8 @@ export const createMockSamples = (now = dayjs()): Sample[] => Array.from({ lengt
     createdAt: dayjs(createdAt).isAfter(now) ? now.format('YYYY-MM-DD HH:mm') : createdAt,
     status: index === 0 ? '待判读' : statuses[index % statuses.length],
     riskLevel,
-    testItems: ['AFB₁', 'AFB₁＋AFB₂＋AFG₁＋AFG₂', 'qPCR'],
-    note: index === 0 ? '酸枣仁菌毒双检批次，重点复核4号样品的黄曲霉毒素 B₁结果。' : undefined,
+    testItems: index % 2 === 0 ? ['AFB₁', 'DON', 'ZEN', 'qPCR'] : ['AFB₁', 'DON', 'ZEN', 'OTA', 'FB', 'T-2'],
+    note: index === 0 ? '竞赛演示重点样本，需关注 DON 与 ZEN 协同风险。' : undefined,
   }
 })
 
@@ -62,8 +52,12 @@ export const standardPoints: StandardPoint[] = [
 export const sampleOdValues = [1.243, 1.251, 1.236, 1.238, 1.227, 1.241]
 
 export const toxinResults: ToxinResultInput[] = [
-  { key: 'AFB1', name: '黄曲霉毒素 B₁', value: Math.max(...detectionSamples.map(sample => sample.concentration)), limit: 5, unit: 'μg/kg' },
-  { key: 'AFT', name: '黄曲霉毒素总量（B₁＋B₂＋G₁＋G₂）', value: null, limit: 10, unit: 'μg/kg' },
+  { key: 'AFB1', name: '黄曲霉毒素 B₁', value: 5.8, limit: 20, unit: 'μg/kg' },
+  { key: 'DON', name: '脱氧雪腐镰刀菌烯醇', value: 820, limit: 1000, unit: 'μg/kg' },
+  { key: 'ZEN', name: '玉米赤霉烯酮', value: 180, limit: 350, unit: 'μg/kg' },
+  { key: 'OTA', name: '赭曲霉毒素 A', value: 1.8, limit: 5, unit: 'μg/kg' },
+  { key: 'FB', name: '伏马毒素', value: 320, limit: 2000, unit: 'μg/kg' },
+  { key: 'T2', name: 'T-2 毒素', value: 22, limit: 100, unit: 'μg/kg' },
 ]
 
 const initialReportDate = dayjs().format('YYYYMMDD')
@@ -100,9 +94,9 @@ export function getRecentTrend(days: 7 | 30, now = dayjs()) {
 
 export const getKnowledgeArticles = (now = dayjs()): KnowledgeArticle[] => [
   {
-    id: 'K001', title: '《中国药典》2020年版 酸枣仁黄曲霉毒素限量', category: '国家标准',
-    summary: '酸枣仁黄曲霉毒素 B₁及 B₁、B₂、G₁、G₂四类总量的限量要求。', updatedAt: now.subtract(0, 'day').format('YYYY-MM-DD'), readMinutes: 8,
-    content: ['黄曲霉毒素 B₁不得超过5 μg/kg，B₁、B₂、G₁、G₂四类总量不得超过10 μg/kg。', '法定合规判定必须以现行有效标准、样本类别和检测方法为准。', '平台内部预警阈值用于抽检与复检决策，不替代法定结论。'],
+    id: 'K001', title: 'GB 2761—2017 食品中真菌毒素限量', category: '国家标准',
+    summary: '梳理玉米及其制品中六种重点真菌毒素的限量口径与适用范围。', updatedAt: now.subtract(0, 'day').format('YYYY-MM-DD'), readMinutes: 8,
+    content: ['本条目用于演示标准条款的结构化检索。', '法定合规判定必须以现行有效标准、样本类别和检测方法为准。', '平台内部预警阈值用于抽检与复检决策，不替代法定结论。'],
   },
   {
     id: 'K002', title: '竞争性 ELISA 标准曲线与质量控制', category: '检测方法',
@@ -110,9 +104,9 @@ export const getKnowledgeArticles = (now = dayjs()): KnowledgeArticle[] => [
     content: ['检查空白孔、标准品梯度和重复孔一致性。', '标准曲线不合格时，应优先排查移液、孵育时间和洗板步骤。', '图像识别仅作为辅助录入入口，精确定量以酶标仪输出为准。'],
   },
   {
-    id: 'K003', title: '酸枣仁菌毒双检结果解读', category: '毒素知识',
-    summary: '结合黄曲霉毒素定量和产毒菌株 qPCR结果安排复检与隔离。', updatedAt: now.subtract(3, 'day').format('YYYY-MM-DD'), readMinutes: 5,
-    content: ['qPCR结果反映目标菌株核酸检出情况，ELISA结果反映黄曲霉毒素含量。', '检出菌株且毒素暂未超限的批次应隔离分区存放，防止交叉污染并安排复检。', '任一毒素指标超限即进入不合格品处置流程，四类总量缺失时需补测。'],
+    id: 'K003', title: 'DON 与 ZEN 共存风险解读', category: '毒素知识',
+    summary: '解释镰刀菌来源毒素共存时为何需要提高监测与复检优先级。', updatedAt: now.subtract(3, 'day').format('YYYY-MM-DD'), readMinutes: 5,
+    content: ['DON 与 ZEN 可在同批玉米样本中共同检出。', '平台在任一项目超过限值 50% 时上调内部综合风险一级。', '该规则属于内部风险预警，不等同于法定不合格。'],
   },
   {
     id: 'K004', title: 'qPCR 扩增曲线异常排查手册', category: '异常案例',
@@ -127,6 +121,6 @@ export const getKnowledgeArticles = (now = dayjs()): KnowledgeArticle[] => [
   {
     id: 'K006', title: '高风险批次的隔离与复检建议', category: '处置建议',
     summary: '从批次暂存、加密取样到复检报告归档的处置闭环。', updatedAt: now.subtract(7, 'day').format('YYYY-MM-DD'), readMinutes: 6,
-    content: ['将内部预警批次与普通批次分区暂存并保留追溯信息。', '按抽样规范增加复检样本量。', '可由工艺人员评估辐照处理，结合设备剂量率确定时长，处理后复检毒素残留与活性成分，再由授权人员给出最终处置结论。'],
+    content: ['将内部预警批次与普通批次分区暂存并保留追溯信息。', '按抽样规范增加复检样本量。', '复检完成后由授权人员给出最终处置结论。'],
   },
 ]

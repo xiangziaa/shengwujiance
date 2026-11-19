@@ -72,8 +72,7 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, TimeoutError) as error:
             self.reply(400, {'error': str(error)})
             return
-        # Shared server clients wait briefly for the single CPU recognizer.
-        if not LOCK.acquire(timeout=5):
+        if not LOCK.acquire(blocking=False):
             self.reply(503, {'error': 'Recognizer busy'})
             return
         try:

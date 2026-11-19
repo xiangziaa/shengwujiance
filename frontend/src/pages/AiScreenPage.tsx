@@ -1,4 +1,4 @@
-import { ASR_CONNECTION_ERROR, LocalRecognition, localAsrSupported } from '../utils/localAsr'
+import { LocalRecognition, localAsrSupported } from '../utils/localAsr'
 import { useNavigate } from 'react-router-dom'
 import { useWakeListener } from '../utils/useWakeListener'
 import { DigitalHumanAvatar } from '../components/digital-human/DigitalHumanAvatar'
@@ -119,7 +119,7 @@ export function AiScreenPage() {
       recognition.abort(); recognitionRef.current = null
       if (text) ask(text)
     }
-    recognition.onerror = () => { recognitionRef.current = null; setScreenState('idle'); message.error(ASR_CONNECTION_ERROR) }
+    recognition.onerror = () => { recognitionRef.current = null; setScreenState('idle'); message.error('语音识别失败，请启动本地 ASR 服务并允许麦克风权限。') }
     recognition.onend = () => {
       if (recognitionRef.current === recognition) { recognitionRef.current = null; setScreenState('idle') }
     }
@@ -139,7 +139,7 @@ export function AiScreenPage() {
     <div className={`ai-screen is-${screenState}`}>
       <div className="ai-screen-atmosphere" aria-hidden="true"><i /><i /><i /><i /></div>
       <header className="ai-screen-header">
-        <div className="ai-screen-brand"><span><Sparkles size={20} /></span><div><strong>药安智检 AI 大屏</strong><small>HERBAL MEDICINE INTELLIGENCE CENTER</small></div></div>
+        <div className="ai-screen-brand"><span><Sparkles size={20} /></span><div><strong>粮安智检 AI 大屏</strong><small>BIOTECH INTELLIGENCE CENTER</small></div></div>
         <div className="ai-screen-header-tools">
           <button className="ai-screen-settings" onClick={() => navigate('/voice-settings', { state: { from: '/ai-screen' } })} aria-label="小安设置"><Settings2 size={17} /><span>小安设置</span></button>
           <button className={`ai-screen-wake ${wakeEnabled ? 'active' : ''}`} onClick={toggleWake} aria-label={wake.needsActivation ? wake.label : wakeEnabled ? '关闭AI大屏语音唤醒' : '开启AI大屏语音唤醒'}><Ear size={17} /><span>{wake.label}</span></button>
@@ -167,7 +167,7 @@ export function AiScreenPage() {
         <div className="ai-screen-orbit" aria-hidden="true"><i /><i /><i /></div>
         <div className="ai-screen-state"><Activity size={15} /><span>{stateText}</span></div>
         <DigitalHumanAvatar speaking={screenState === 'speaking'} />
-        <div className="ai-screen-name"><strong>小安</strong><span>中药检测智能助手</span></div>
+        <div className="ai-screen-name"><strong>小安</strong><span>生物检测智能助手</span></div>
       </main>
       <section className="ai-screen-dialog" aria-live="polite"><span><Bot size={18} /></span><p>{answer}</p></section>
       <div className="ai-screen-shortcuts">

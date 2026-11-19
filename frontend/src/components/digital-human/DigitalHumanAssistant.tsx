@@ -1,4 +1,4 @@
-import { ASR_CONNECTION_ERROR, LocalRecognition, localAsrSupported } from '../../utils/localAsr'
+import { LocalRecognition, localAsrSupported } from '../../utils/localAsr'
 import { useDraggableAssistant } from '../../utils/useDraggableAssistant'
 import { useWakeListener } from '../../utils/useWakeListener'
 import { DigitalHumanAvatar } from './DigitalHumanAvatar'
@@ -25,9 +25,9 @@ export function createLocalAnswer(question: string, sampleCount: number, highRis
   if (/高风险|预警|异常/.test(value)) return `当前系统共有 ${highRiskCount} 个高风险样本。建议优先进入样本管理，按风险等级筛选并完成复核。`
   if (/待复核|复核/.test(value)) return `目前有 ${pendingCount} 个样本处于待复核状态。请先核对原始检测曲线、质控结果和样本批次信息。`
   if (/样本|检测量|多少/.test(value)) return `当前数据集中共有 ${sampleCount} 个样本记录。我可以继续帮你查询高风险样本或待复核任务。`
-  if (/你好|您好|在吗/.test(value)) return '您好，我是中药检测智能助手小安。可以向我询问样本、风险预警、复核任务和检测流程。'
+  if (/你好|您好|在吗/.test(value)) return '您好，我是生物检测智能助手小安。可以向我询问样本、风险预警、复核任务和检测流程。'
   if (/怎么|流程|操作/.test(value)) return '检测流程依次为样本登记、快速筛查、ELISA 或 qPCR 检测、AI 判读、人工复核和报告生成。'
-  return '我已收到你的问题。当前平台使用本地检测数据，我可以回答样本数量、高风险预警、待复核任务和检测流程相关问题。'
+  return '我已收到你的问题。当前演示环境使用本地检测数据，我可以回答样本数量、高风险预警、待复核任务和检测流程相关问题。'
 }
 
 export function DigitalHumanAssistant() {
@@ -41,7 +41,7 @@ export function DigitalHumanAssistant() {
   const [input, setInput] = useState('')
   const [assistantState, setAssistantState] = useState<AssistantState>('idle')
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { id: 1, role: 'assistant', content: '您好，我是中药检测智能助手小安。点击麦克风或输入问题即可开始。' },
+    { id: 1, role: 'assistant', content: '您好，我是生物检测智能助手小安。点击麦克风或输入问题即可开始。' },
   ])
   const recognitionRef = useRef<LocalRecognition | null>(null)
   const recognitionTimerRef = useRef<number | null>(null)
@@ -166,7 +166,7 @@ export function DigitalHumanAssistant() {
         clearRecognitionTimer()
         setIsListening(false)
       }
-      if (event.error !== 'aborted') message.error(ASR_CONNECTION_ERROR)
+      if (event.error !== 'aborted') message.error('语音识别失败，请确认本地 ASR 服务已启动并允许麦克风权限。')
     }
     recognition.onend = () => {
       if (recognitionRef.current === recognition) {
@@ -237,7 +237,7 @@ export function DigitalHumanAssistant() {
         </div>
         <div className="digital-human-aura" aria-hidden="true" />
         <DigitalHumanAvatar className="digital-human-character" speaking={assistantState === 'speaking'} />
-        <div className="digital-human-identity"><strong>小安</strong><span>中药检测智能助手</span></div>
+        <div className="digital-human-identity"><strong>小安</strong><span>生物检测智能助手</span></div>
         <div className="voice-visualizer" aria-hidden="true">{Array.from({ length: 9 }, (_, index) => <i key={index} />)}</div>
       </div>
 
@@ -270,7 +270,7 @@ export function DigitalHumanAssistant() {
           <Input value={input} onChange={(event) => setInput(event.target.value)} onPressEnter={() => submitQuestion()} placeholder={isListening ? '正在聆听…' : '请输入检测相关问题'} disabled={assistantState === 'thinking'} aria-label="向数字人提问" />
           <Button type="primary" icon={<Send size={17} />} onClick={() => submitQuestion()} disabled={!input.trim() || assistantState === 'thinking'} aria-label="发送问题" />
         </footer>
-        <small className="digital-human-disclaimer">回答基于当前检测数据，仅供检测工作辅助参考</small>
+        <small className="digital-human-disclaimer">回答基于当前演示数据，仅供检测工作辅助参考</small>
       </div>
     </div>
   )

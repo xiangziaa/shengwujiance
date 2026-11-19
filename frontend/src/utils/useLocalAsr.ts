@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ASR_URL, ASR_CONNECTION_ERROR } from './localAsr'
+import { ASR_URL } from './localAsr'
 
 interface AsrHealth { ready: true; model: string; offline: true; sampleRate: number }
 
@@ -17,16 +17,16 @@ export function useLocalAsr() {
     const timer = window.setTimeout(() => controller.abort(), 4000)
     try {
       const response = await fetch(`${ASR_URL}/health`, { signal: controller.signal, cache: 'no-store' })
-      if (!response.ok) throw new Error('ASR 模型尚未就绪，请检查服务。')
+      if (!response.ok) throw new Error('本地 ASR 模型尚未就绪，请检查服务。')
       const data = await response.json()
       if (data.ready !== true || data.offline !== true || data.model !== 'paraformer-zh-small-onnx' || data.sampleRate !== 16000) {
-        throw new Error('ASR 服务版本不匹配，请重启项目的识别服务。')
+        throw new Error('本地 ASR 服务版本不匹配，请重启项目的识别服务。')
       }
       if (request.current === controller) { setHealth(data); setStatus('connected'); setError('') }
     } catch (reason) {
       if (request.current === controller) {
         setHealth(null); setStatus('disconnected')
-        setError(reason instanceof Error && reason.message.startsWith('ASR') ? reason.message : ASR_CONNECTION_ERROR)
+        setError(reason instanceof Error && reason.message.startsWith('本地 ASR') ? reason.message : '无法连接本机识别服务，请启动服务，并允许浏览器访问本地网络。')
       }
     } finally {
       window.clearTimeout(timer)

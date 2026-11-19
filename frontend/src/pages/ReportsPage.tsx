@@ -9,7 +9,7 @@ import { PageHeading } from '../components/common/PageHeading'
 import { RiskTag } from '../components/common/RiskTag'
 import { toxinResults } from '../mock/data'
 import { useAppStore } from '../store/useAppStore'
-import { getSampleQpcrResult } from '../utils/qpcr'
+import { getQpcrResult } from '../utils/qpcr'
 import { assessToxinRisk } from '../utils/riskEngine'
 import { downloadReport } from '../utils/report'
 
@@ -26,7 +26,7 @@ export function ReportsPage() {
   const [keyword, setKeyword] = useState('')
   const [status, setStatus] = useState<'全部' | '待签字' | '已生成' | '已签字'>('全部')
   const assessment = useMemo(() => assessToxinRisk(toxinResults), [])
-  const qpcr = useMemo(() => getSampleQpcrResult(3), [])
+  const qpcr = useMemo(() => getQpcrResult('A1'), [])
 
   // Stamp the entry time once per visit instead of ticking every second.
   useEffect(() => { refreshReportClock() }, [refreshReportClock])
@@ -70,7 +70,7 @@ export function ReportsPage() {
   }
 
   const handleDelete = () => {
-    Modal.confirm({ title: '删除这份报告？', content: '此操作只影响当前本地检测数据。', okText: '删除', okButtonProps: { danger: true }, onOk: () => { stampNow(); deleteReport(selectedReport.id); setSelectedId(reports.find((item) => item.id !== selectedReport.id)?.id ?? ''); message.success('报告已删除') } })
+    Modal.confirm({ title: '删除这份报告？', content: '此操作只影响当前本地演示数据。', okText: '删除', okButtonProps: { danger: true }, onOk: () => { stampNow(); deleteReport(selectedReport.id); setSelectedId(reports.find((item) => item.id !== selectedReport.id)?.id ?? ''); message.success('报告已删除') } })
   }
 
   return (

@@ -1,8 +1,4 @@
-export const ASR_LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)
-export const ASR_URL = ASR_LOCAL ? 'http://127.0.0.1:8767' : '/asr'
-export const ASR_CONNECTION_ERROR = ASR_LOCAL
-  ? '请启动本地 ASR 服务（local-asr/start-local-asr.ps1），允许麦克风权限后重新开启语音唤醒。'
-  : '请检查服务器 ASR 服务，并允许当前网页使用麦克风后重试。'
+export const ASR_URL = 'http://127.0.0.1:8767'
 export const localAsrSupported = () => !!navigator.mediaDevices?.getUserMedia && !!window.AudioContext
 
 export interface RecognitionResult {
@@ -10,7 +6,7 @@ export interface RecognitionResult {
   results: { isFinal: boolean; [index: number]: { transcript: string } }[]
 }
 
-/** Browser microphone -> utterance segmentation -> local or same-origin Paraformer. */
+/** Browser microphone -> utterance segmentation -> loopback-only Paraformer. */
 export class LocalRecognition {
   lang = 'zh-CN'
   interimResults = false

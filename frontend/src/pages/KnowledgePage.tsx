@@ -22,7 +22,7 @@ export function KnowledgePage() {
     <div className="page knowledge-page page-enter">
       <PageHeading title="知识库" description="检索检测标准、方法说明、异常案例与处置建议" />
       <div className="knowledge-search">
-        <BookOpen size={27} /><div><strong>检测知识一站式检索</strong><span>中药质量检测标准与操作知识</span></div>
+        <BookOpen size={27} /><div><strong>检测知识一站式检索</strong><span>当前收录 186 条标准与操作知识（演示）</span></div>
         <Input size="large" prefix={<Search size={18} />} value={keyword} onChange={(event) => setKeyword(event.target.value)} placeholder="搜索标准编号、毒素名称或异常现象" allowClear />
       </div>
       <div className="knowledge-filters"><Segmented value={category} onChange={(value) => setCategory(value as typeof category)} options={[...categories]} /></div>

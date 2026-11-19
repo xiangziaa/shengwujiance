@@ -1,7 +1,6 @@
 import { Button, Input, Spin } from 'antd'
 import { Bot, Send, Sparkles, UserRound } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { productionGuidance } from '../../mock/reportResults'
 import type { QpcrResult, Report, RiskAssessment } from '../../types'
 
 interface ChatMessage {
@@ -16,17 +15,18 @@ interface AiReportAssistantProps {
   qpcr: QpcrResult
 }
 
-const presetQuestions = ['为什么建议复检？', '这批药材能否投料？', '为什么判断为高风险？', 'B₁与四类总量如何判定？', '超标酸枣仁如何处理？', '请解释 qPCR 检测结果']
+const presetQuestions = ['为什么建议复检？', '这批样本能否收储？', '为什么判断为预警级？', 'DON 和 ZEN 同时检出代表什么？', '请生成一段风险说明', '请解释 qPCR 曲线异常原因']
 
 function buildAnswer(question: string, report: Report, assessment: RiskAssessment, qpcr: QpcrResult): string {
-  const b1 = assessment.toxins.find(toxin => toxin.key === 'AFB1')
-  if (/处理|辐照|剂量|时长/.test(question)) return productionGuidance.join('\n')
-  if (question.includes('复检')) return `4号样品黄曲霉毒素 B₁为${b1?.value} μg/kg，超过5 μg/kg限量。请核对稀释倍数，确认吸光度进入标准曲线范围后重新检测，同时补测四类总量。`
-  if (/投料|入库/.test(question)) return '当前批次4号样品 B₁超标，须暂停投料并隔离。1号样品 B₁未超限，2、3号样品检出目标产毒菌株，均应结合四类总量检测和人工复核决定批次用途。'
-  if (/判断|高风险|风险说明/.test(question)) return `报告${report.reportNo}中4号样品 B₁超标，内部风险等级为“${assessment.level}”。建议隔离批次并复检，最终处置由质量负责人审核。`
-  if (/总量|B₁|B1/.test(question)) return 'B₁限量为5 μg/kg，B₁、B₂、G₁、G₂总量限量为10 μg/kg。两项均需核对，任一项超限均需处置，缺失项目须补测。'
-  if (/qPCR|曲线|菌株/.test(question)) return `本批次1号样品 qPCR阴性，2、3、4号样品阳性。目标基因为${qpcr.targetGene}，菌株结果需与毒素含量共同复核。`
-  return `报告${report.reportNo}的内部风险等级为“${assessment.level}”。可以询问黄曲霉毒素限量、菌株检测与酸枣仁处置建议。`
+  const don = assessment.toxins.find((toxin) => toxin.key === 'DON')
+  const zen = assessment.toxins.find((toxin) => toxin.key === 'ZEN')
+  if (question.includes('复检')) return `建议复检的主要原因是：DON 为 ${don?.value} μg/kg，已达到限值的 ${don?.ratio.toFixed(1)}%；ZEN 为 ${zen?.value} μg/kg，达到限值的 ${zen?.ratio.toFixed(1)}%。两者同时检出并触发协同风险上调规则，建议优先复核这两个项目。`
+  if (question.includes('收储')) return `当前六项结果均未超过页面所列限值，但内部综合风险为“${assessment.level}”。因此系统不能直接给出“可以收储”的法定结论；建议暂缓流转，待 DON、ZEN 复检及授权人员复核后决定。`
+  if (question.includes('判断') || question.includes('预警级')) return `报告 ${report.reportNo} 的基础风险来自 DON 占限值 ${don?.ratio.toFixed(1)}%，再叠加 DON 与 ZEN 共存规则，综合得分为 ${assessment.score}/100，所以内部风险被提升到“${assessment.level}”。`
+  if (question.includes('DON') || question.includes('ZEN')) return `DON 与 ZEN 均可能与镰刀菌污染相关。本样本中 DON 为 ${don?.value} μg/kg、ZEN 为 ${zen?.value} μg/kg；共存意味着应提高抽检与复检优先级，但“共存”本身不等同于法定不合格。`
+  if (question.includes('qPCR') || question.includes('曲线')) return `当前 Tri5 结果为${qpcr.result}，Ct 值 ${qpcr.ctValue?.toFixed(2) ?? '未检出'}，基线噪声 ${qpcr.baselineNoise}，曲线质量为“${qpcr.curveQuality}”。若需排查，应先确认对照、气泡与封膜，再结合 ELISA 结果判断。`
+  if (question.includes('风险说明')) return `该样本六项检测结果均未超过所列项目限值；其中 DON 和 ZEN 分别达到限值的 ${don?.ratio.toFixed(1)}% 与 ${zen?.ratio.toFixed(1)}%，触发内部协同风险提示。建议暂缓批次流转并优先复检，最终结论以现行标准和人工复核为准。`
+  return `针对报告 ${report.reportNo}：当前内部风险等级为“${assessment.level}”，综合得分 ${assessment.score}/100。您可以继续询问某项毒素占限值比例、Ct 值或协同风险规则。`
 }
 
 export function AiReportAssistant({ report, assessment, qpcr }: AiReportAssistantProps) {

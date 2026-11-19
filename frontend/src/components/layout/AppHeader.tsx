@@ -51,13 +51,13 @@ export function AppHeader() {
         <Button type="text" shape="circle" icon={<CircleHelp size={20} />} onClick={() => setHelpOpen(true)} aria-label="帮助" />
         <Divider type="vertical" />
         <Avatar size={38} className="user-avatar"><UserRound size={21} /></Avatar>
-        <div className="user-meta"><strong>中药质量检测实验室</strong></div>
+        <div className="user-meta"><strong>区域粮食检测实验室</strong></div>
         <ChevronDown size={16} />
       </Space>
       <Drawer title="平台帮助" open={helpOpen} onClose={() => setHelpOpen(false)} width={420}>
-        <div className="help-intro"><ShieldCheck size={24} /><div><strong>药安智检使用指南</strong><p>样本、检测和报告操作在当前页面中处理，刷新页面后会重新载入。</p></div></div>
+        <div className="help-intro"><ShieldCheck size={24} /><div><strong>粮安智检演示指南</strong><p>所有操作均使用本地 Mock 数据，不会上传实验室数据。</p></div></div>
         <List
-          dataSource={['从“样本管理”新建或筛选样本', '进入分析详情查看 ELISA、qPCR 与黄曲霉毒素综合判读', '人工复核后提交判读并生成报告', '在报告中心使用本地 AI 助手解释结果']}
+          dataSource={['从“样本管理”新建或筛选样本', '进入分析详情查看 ELISA、qPCR 与六毒素综合判读', '人工复核后提交判读并生成报告', '在报告中心使用本地 AI 助手解释结果']}
           renderItem={(item, index) => <List.Item><Typography.Text type="secondary">0{index + 1}</Typography.Text>{item}</List.Item>}
         />
       </Drawer>

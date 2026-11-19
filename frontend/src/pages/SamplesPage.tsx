@@ -36,10 +36,10 @@ interface SampleFormValues {
   note?: string
 }
 
-const sampleTypes = ['酸枣仁', '远志', '薏苡仁', '柏子仁', '桃仁', '杏仁', '莲子', '陈皮']
+const sampleTypes = ['玉米', '小麦', '玉米粉', '稻谷', '饲料', '大豆', '麦麸', '玉米胚芽粕']
 const riskLevels: RiskLevel[] = ['安全', '低风险', '中风险', '高风险']
 const sampleStatuses: SampleStatus[] = ['待登记', '待筛查', '检测中', '待判读', '待复核', '待生成报告', '已完成']
-const testOptions = ['AFB₁', 'AFB₁＋AFB₂＋AFG₁＋AFG₂', 'qPCR']
+const testOptions = ['AFB₁', 'DON', 'ZEN', 'OTA', 'FB', 'T-2', 'qPCR']
 
 export function SamplesPage() {
   const navigate = useNavigate()
@@ -83,7 +83,7 @@ export function SamplesPage() {
     setExampleDate(dayjs().format('YYYYMMDD'))
     setEditing(null)
     sampleForm.resetFields()
-    sampleForm.setFieldsValue({ collectedAt: dayjs(), weight: 1, testItems: ['AFB₁', 'AFB₁＋AFB₂＋AFG₁＋AFG₂', 'qPCR'] })
+    sampleForm.setFieldsValue({ collectedAt: dayjs(), weight: 1, testItems: ['AFB₁', 'DON', 'ZEN'] })
     setModalOpen(true)
   }
 
@@ -217,9 +217,9 @@ export function SamplesPage() {
 
       <Modal title={editing ? '编辑样本' : '新建样本'} open={modalOpen} onCancel={() => setModalOpen(false)} onOk={saveSample} okText={editing ? '保存修改' : '创建样本'} width={720}>
         <Form<SampleFormValues> form={sampleForm} layout="vertical" className="modal-form-grid">
-          <Form.Item name="name" label="样本名称" rules={[{ required: true, message: '请输入样本名称' }]}><Input placeholder={`例如：酸枣仁-${exampleDate}-01`} /></Form.Item>
+          <Form.Item name="name" label="样本名称" rules={[{ required: true, message: '请输入样本名称' }]}><Input placeholder={`例如：玉米-${exampleDate}-01`} /></Form.Item>
           <Form.Item name="type" label="样本类型" rules={[{ required: true }]}><Select options={sampleTypes.map((value) => ({ value, label: value }))} /></Form.Item>
-          <Form.Item name="source" label="样品来源" rules={[{ required: true }]}><Select options={['基地采样', '企业送检', '生产一线抽检'].map((value) => ({ value, label: value }))} /></Form.Item>
+          <Form.Item name="source" label="样品来源" rules={[{ required: true }]}><Select options={['田间采样', '企业送检', '粮库抽检'].map((value) => ({ value, label: value }))} /></Form.Item>
           <Form.Item name="submitter" label="送检单位" rules={[{ required: true }]}><Input /></Form.Item>
           <Form.Item name="batchNo" label="批次编号" rules={[{ required: true }]}><Input /></Form.Item>
           <Form.Item name="weight" label="样本重量（kg）" rules={[{ required: true }]}><InputNumber min={0.1} max={100} precision={2} style={{ width: '100%' }} /></Form.Item>

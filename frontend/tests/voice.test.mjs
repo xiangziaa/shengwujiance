@@ -280,7 +280,6 @@ console.log('PASS: file-only playback, audio-only mapping persistence, no networ
 
 // A clean browser uses the shipped mappings and files without an IndexedDB import.
 const bundledDefaults = JSON.parse(readFileSync(new URL('../src/data/defaultVoiceMappings.json', import.meta.url), 'utf8'))
-const legacyDefaults = JSON.parse(readFileSync(new URL('./fixtures/legacyVoiceMappings.json', import.meta.url), 'utf8'))
 const projectMappings = load('utils/voiceMappings.ts', {}, {'./voicePreferences': preferences, 'pinyin-pro': { pinyin }, '../data/defaultVoiceMappings.json': bundledDefaults})
 storage.clear()
 assert.equal(bundledDefaults.length, 5)
@@ -292,41 +291,13 @@ for (const rule of bundledDefaults) {
   assert.equal(createHash('sha256').update(bytes).digest('hex'), filename.split('.')[0])
   assert.equal(projectMappings.matchVoiceMapping(rule.keyword).id, rule.id)
 }
-assert.equal(projectMappings.matchVoiceMapping('小安，接收任务！').keyword, '接收任务')
-assert.equal(projectMappings.matchVoiceMapping('样品4的浓度为').keyword, '样品四的浓度')
-assert.equal(projectMappings.matchVoiceMapping('出具质量检验报告与处置建议').keyword, '出具质量检验报告与处置建议')
-assert.equal(projectMappings.matchVoiceMapping('实现产业技术攻关与人才培养同频共进').keyword, '同频共进')
-// An existing browser installs the latest script, including modified old presets.
-storage.clear()
-const customizedLegacy = { ...legacyDefaults[0], text: '旧版提示', audioId: 'old-browser-audio', enabled: false }
-const customExtra = { ...legacyDefaults[0], id: 'custom-extra', keyword: '我的额外播报', text: '额外内容' }
-voiceStorage.saveVoiceSettings([customizedLegacy, ...legacyDefaults.slice(1), customExtra])
-const bundledUpgrade = projectMappings.loadVoiceMappings()
-assert.deepEqual(JSON.parse(JSON.stringify(bundledUpgrade.slice(0, 5))), bundledDefaults)
-assert.equal(bundledUpgrade[5].id, 'custom-extra')
-assert.equal(projectMappings.matchVoiceMapping('小安，接收任务！').audioId, bundledDefaults[0].audioId)
-assert.deepEqual(JSON.parse(JSON.stringify(projectMappings.loadVoiceMappings())), JSON.parse(JSON.stringify(bundledUpgrade)))
-// Later edits and deliberate deletions remain effective on every reload.
+assert.equal(projectMappings.matchVoiceMapping('梅脸免疫吸复检测').keyword, '酶联免疫吸附检测')
 voiceStorage.saveVoiceSettings([{ ...bundledDefaults[0], text: '自定义提示', audioId: 'browser-audio' }])
 assert.equal(projectMappings.loadVoiceMappings().length, 1)
 assert.equal(projectMappings.loadVoiceMappings()[0].text, '自定义提示')
 assert.equal(projectMappings.loadVoiceMappings()[0].audioId, 'browser-audio')
 voiceStorage.saveVoiceSettings([])
 assert.equal(projectMappings.loadVoiceMappings().length, 0, 'do not resurrect deleted mappings')
-storage.clear()
-voiceStorage.saveVoiceSettings([])
-assert.equal(projectMappings.loadVoiceMappings().length, 5, 'install the latest defaults on the first upgrade')
-voiceStorage.saveVoiceSettings([])
-assert.equal(projectMappings.loadVoiceMappings().length, 0, 'honor deletions after the upgrade')
-// Revision and mappings must fail or commit together.
-storage.clear()
-const existingSetItem = localStorage.setItem
-localStorage.setItem = () => { throw new Error('storage full') }
-assert.equal(projectMappings.loadVoiceMappings().length, 5)
-assert.equal(storage.size, 0)
-localStorage.setItem = existingSetItem
-assert.equal(projectMappings.loadVoiceMappings().length, 5)
-assert.ok(JSON.parse(storage.get('bio-xiaoan-settings-v2'))['bio-voice-bundled-defaults-version'])
 storage.set('bio-xiaoan-settings-v2', '{broken')
 assert.equal(projectMappings.loadVoiceMappings().length, 5)
 const requested = []

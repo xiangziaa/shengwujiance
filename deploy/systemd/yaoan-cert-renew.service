@@ -1,9 +1,0 @@
-[Unit]
-Description=Renew Yaoan Zhijian IP HTTPS certificate
-Wants=network-online.target
-After=network-online.target
-
-[Service]
-Type=oneshot
-ExecStart=/root/.acme.sh/acme.sh --renew --domain 47.95.111.67 --ecc --home /root/.acme.sh
-SuccessExitStatus=0 2

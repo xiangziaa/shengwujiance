@@ -1,4 +1,4 @@
-import { readVoiceSetting, writeVoiceSetting, writeVoiceSettings } from './voiceStorage'
+import { readVoiceSetting, writeVoiceSetting } from './voiceStorage'
 import { pinyin } from 'pinyin-pro'
 import bundledDefaults from '../data/defaultVoiceMappings.json'
 import { loadGlobalVoice, defaultVoicePreferences, defaultVoiceStyle, isVoiceStyleId, type VoicePreferences, type VoiceStyleId } from './voicePreferences'
@@ -19,54 +19,12 @@ export interface VoiceMapping {
 
 export const VOICE_KEY = 'bio-voice-mappings'
 const DEFAULTS_VERSION_KEY = 'bio-voice-mappings-defaults-v4'
-const BUNDLED_DEFAULTS_VERSION_KEY = 'bio-voice-bundled-defaults-version'
-const BUNDLED_DEFAULTS_VERSION = 'herbal-script-xiaoxiao-v1'
 
 export const defaultTaskMappings: VoiceMapping[] = [
-  {
-    "id": "default-toxin-review",
-    "keyword": "毒素检测与智能平台数据复核",
-    "text": "药安智检团队，你们好！某中药饮片生产企业SZR-20261215批次酸枣仁，经药安智检AI平台初筛预警，黄曲霉毒素B1风险阳性，企业提交复检确证申请。AI智检平台已锁定该批次4份风险留样样品，请严格遵照《中国药典》2020年版开展菌毒双检、结果复核，2小时内出具质量检验报告及风险处置建议。",
-    "enabled": true,
-    "style": "bright",
-    "voiceURI": "",
-    "alertBeforeSpeech": false,
-    "audioId": "bundled:3d4682386c4809b1747dad89926cb54dfbb974f2ad9b7af3ed23fe91dc31bc51.mp3",
-    "audioName": "小安-晓晓-接收任务.mp3"
-  },
-  {
-    "id": "default-sample-four",
-    "keyword": "样品四的浓度",
-    "text": "异常预警！4号样品ELISA检测吸光度超出标准曲线量程，经回溯前期实验数据，判定为样品稀释倍数不足导致数值超限。按《中国药典》通则2351第三法要求，供试品溶液百分吸光率超出标准曲线范围时须稀释后再测，系统建议立即复核复测。",
-    "enabled": true,
-    "style": "bright",
-    "voiceURI": "",
-    "alertBeforeSpeech": true,
-    "audioId": "bundled:8a0c06d53fd5ffac1ef8e68ba469998342ae8880dc0120717de825f4a425fb01.mp3",
-    "audioName": "小安-晓晓-样品四的浓度.mp3"
-  },
-  {
-    "id": "default-alert-serious",
-    "keyword": "异常预警",
-    "text": "异常预警！4号样品ELISA检测吸光度超出标准曲线量程，经回溯前期实验数据，判定为样品稀释倍数不足导致数值超限。按《中国药典》通则2351第三法要求，供试品溶液百分吸光率超出标准曲线范围时须稀释后再测，系统建议立即复核复测。",
-    "enabled": true,
-    "style": "bright",
-    "voiceURI": "",
-    "alertBeforeSpeech": true,
-    "audioId": "bundled:8a0c06d53fd5ffac1ef8e68ba469998342ae8880dc0120717de825f4a425fb01.mp3",
-    "audioName": "小安-晓晓-样品四的浓度.mp3"
-  },
-  {
-    "id": "default-quality-result",
-    "keyword": "质量控制和判定结果一致",
-    "text": "报告已生成。1号样品：未检出产毒菌株，黄曲霉毒素B₁未超出限量，四类总量待补测，完成复核后由质量负责人决定批次用途。2号、3号样品：检出黄曲霉菌株，黄曲霉毒素暂未超出限量，属于早期污染。建议立即隔离分区存放。讲稿参考工艺为⁶⁰Coγ射线辐照灭菌，辐照剂量5～7kGy，用于评估产毒菌株控制效果。4号样品：黄曲霉毒素B₁超出药典限量，立即启动不合格品处置流程，讲稿参考工艺为⁶⁰Coγ射线辐照降解，辐照剂量8～10kGy，具体适用性需工艺验证，处理后复检毒素残留和活性成分。处理时长由经确认的设备剂量率与装载条件确定。",
-    "enabled": true,
-    "style": "bright",
-    "voiceURI": "",
-    "alertBeforeSpeech": false,
-    "audioId": "bundled:659ba2bfeff00e84dba01540a75a5f8433cb69330cad1c3b3f19fda25f5dfea9.mp3",
-    "audioName": "小安-晓晓-出具质量检验报告与处置建议.mp3"
-  }
+  { id: 'default-toxin-review', keyword: '毒素检测与智能平台数据复核', text: '粮安智检团队您好，AI质检平台检测到某粮站某批次玉米送检样品数据存在异常，已自动标记4份玉米样品进入复检队列。请前往现场完成霉菌与黄曲霉毒素B1双指标检测、结果复核，并出具检测报告。', enabled: true, style: 'bright', voiceURI: '' },
+  { id: 'default-sample-four', keyword: '样品四的浓度', text: '异常预警：当前ELISA检测4号样品吸光度超出标准曲线最大范围，建议复核。', enabled: true, style: 'bright', voiceURI: '' },
+  { id: 'default-alert-serious', keyword: '异常预警', text: '请注意，当前存在超标风险样品，请立即复核检测数据并跟进处置流程。', enabled: true, style: 'bright', voiceURI: '', alertBeforeSpeech: true },
+  { id: 'default-quality-result', keyword: '质量控制和判定结果一致', text: '报告已生成，检测结果和处置建议已经反馈至粮站，2号超标批次已启动UDI追溯隔离流程。', enabled: true, style: 'bright', voiceURI: '' },
 ]
 
 function normalizeMapping(row: Partial<VoiceMapping> & { id: string; keyword: string; text: string; enabled: boolean }): VoiceMapping {
@@ -82,25 +40,11 @@ export function loadVoiceMappings(): VoiceMapping[] {
   let rows: VoiceMapping[]
   try {
     const saved = JSON.parse(readVoiceSetting(VOICE_KEY) ?? 'null')
-    // Install the current script once, then honor subsequent saved edits.
+    // Project defaults include portable audio assets. Existing user settings,
+    // including an intentionally empty list, always take precedence.
     if (bundledDefaults.length) {
       const source = Array.isArray(saved) ? saved : bundledDefaults
-      const valid = source.filter((r): r is VoiceMapping => typeof r?.id === 'string' && typeof r?.keyword === 'string' && typeof r?.text === 'string' && typeof r?.enabled === 'boolean')
-      const installedVersion = JSON.parse(readVoiceSetting(BUNDLED_DEFAULTS_VERSION_KEY) ?? 'null')
-      if (installedVersion === BUNDLED_DEFAULTS_VERSION) return valid.map(row => normalizeMapping(row))
-
-      const defaults = (bundledDefaults as VoiceMapping[]).map(row => normalizeMapping(row))
-      const presetIds = new Set([...defaults, ...defaultTaskMappings].map(row => row.id))
-      const presetKeywords = new Set(defaults.map(row => normalizeKeyword(row.keyword)))
-      const custom = valid.filter(row => !presetIds.has(row.id) && !presetKeywords.has(normalizeKeyword(row.keyword)))
-      const upgraded = [...defaults, ...custom.map(row => normalizeMapping(row))]
-      try {
-        // Commit the mappings and revision together so a failed write can retry.
-        writeVoiceSettings({ [VOICE_KEY]: upgraded, [BUNDLED_DEFAULTS_VERSION_KEY]: BUNDLED_DEFAULTS_VERSION })
-      } catch {
-        /* The latest defaults remain available for this session. */
-      }
-      return upgraded
+      return source.filter((r): r is VoiceMapping => typeof r?.id === 'string' && typeof r?.keyword === 'string' && typeof r?.text === 'string' && typeof r?.enabled === 'boolean').map(r => normalizeMapping(r))
     }
     if (Array.isArray(saved)) {
       rows = saved
