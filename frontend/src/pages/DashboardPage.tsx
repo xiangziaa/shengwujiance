@@ -9,6 +9,7 @@ import { PageHeading } from '../components/common/PageHeading'
 import { RiskTag } from '../components/common/RiskTag'
 import { SectionPanel } from '../components/common/SectionPanel'
 import { MetricCard } from '../components/dashboard/MetricCard'
+import { SampleSourcePanel } from '../components/dashboard/SampleSourcePanel'
 import { getRecentTrend } from '../mock/data'
 import { useAppStore } from '../store/useAppStore'
 import type { Sample } from '../types'
@@ -94,24 +95,29 @@ export function DashboardPage() {
       </div>
 
       <div className="dashboard-primary-grid">
-        <SectionPanel title="样本检测趋势" subtitle="阳性样本占比保持在内部监测阈值内" extra={<Segmented size="small" value={range} options={['近 7 天', '近 30 天']} onChange={(value) => setRange(value as typeof range)} />}>
-          <EChart option={trendOption} height={285} onClick={handleTrendClick} />
-        </SectionPanel>
-        <SectionPanel title="风险等级分布" subtitle="点击分区下钻查看对应样本">
-          <EChart option={riskOption} height={285} onClick={(params) => navigate(`/samples?risk=${encodeURIComponent(String(params.name))}`)} />
-        </SectionPanel>
-        <SectionPanel title="高风险样本" subtitle="按最新检测时间排序" extra={<Button type="link" onClick={() => navigate('/samples?risk=高风险')}>查看全部</Button>}>
-          <Table<Sample>
-            size="small" pagination={false} dataSource={highRisk} rowKey="id" scroll={{ x: 480 }}
-            columns={[
-              { title: '样本编号', dataIndex: 'id', render: (value: string) => <Button type="link" className="table-link" onClick={() => navigate(`/analysis/${value}`)}>{value}</Button> },
-              { title: '样本名称', dataIndex: 'name', ellipsis: true },
-              { title: '主要风险', render: (_, sample) => sample.testItems[0] },
-              { title: '等级', dataIndex: 'riskLevel', render: (value: Sample['riskLevel']) => <RiskTag level={value} /> },
-              { title: '检测时间', dataIndex: 'createdAt', render: (value: string) => value.slice(5) },
-            ]}
-          />
-        </SectionPanel>
+        <div className="dashboard-panel-row dashboard-overview-row">
+          <SampleSourcePanel />
+          <SectionPanel title="风险等级分布" subtitle="点击分区下钻查看对应样本">
+            <EChart option={riskOption} height="var(--dashboard-overview-height)" onClick={(params) => navigate(`/samples?risk=${encodeURIComponent(String(params.name))}`)} />
+          </SectionPanel>
+        </div>
+        <div className="dashboard-panel-row">
+          <SectionPanel title="样本检测趋势" subtitle="阳性样本占比保持在内部监测阈值内" extra={<Segmented size="small" value={range} options={['近 7 天', '近 30 天']} onChange={(value) => setRange(value as typeof range)} />}>
+            <EChart option={trendOption} height={285} onClick={handleTrendClick} />
+          </SectionPanel>
+          <SectionPanel title="高风险样本" subtitle="按最新检测时间排序" extra={<Button type="link" onClick={() => navigate('/samples?risk=高风险')}>查看全部</Button>}>
+            <Table<Sample>
+              size="small" pagination={false} dataSource={highRisk} rowKey="id" scroll={{ x: 480 }}
+              columns={[
+                { title: '样本编号', dataIndex: 'id', render: (value: string) => <Button type="link" className="table-link" onClick={() => navigate(`/analysis/${value}`)}>{value}</Button> },
+                { title: '样本名称', dataIndex: 'name', ellipsis: true },
+                { title: '主要风险', render: (_, sample) => sample.testItems[0] },
+                { title: '等级', dataIndex: 'riskLevel', render: (value: Sample['riskLevel']) => <RiskTag level={value} /> },
+                { title: '检测时间', dataIndex: 'createdAt', render: (value: string) => value.slice(5) },
+              ]}
+            />
+          </SectionPanel>
+        </div>
       </div>
 
       <div className="dashboard-bottom-grid">
