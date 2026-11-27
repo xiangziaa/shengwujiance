@@ -45,7 +45,7 @@ export function SampleSourcePanel() {
         aria-haspopup="dialog"
         onClick={openPlayer}
       >
-        <img src={posterUrl} alt="" width={1280} height={720} />
+        <img src={posterUrl} alt="" width={1204} height={720} />
         <span className="sample-source-play"><Play size={25} fill="currentColor" aria-hidden="true" /></span>
       </button>
       <dialog
